@@ -11,7 +11,7 @@ import java.util.Optional;
 
 public class SqliteUserRepository implements UserRepository {
 
-    private Database db;
+    private final Database db;
 
     public SqliteUserRepository(Database db) {
         this.db = db;

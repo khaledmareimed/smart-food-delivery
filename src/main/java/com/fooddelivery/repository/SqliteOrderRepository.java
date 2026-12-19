@@ -21,10 +21,10 @@ import java.util.Optional;
 
 public class SqliteOrderRepository implements OrderRepository {
 
-    private Database db;
-    private SqliteUserRepository users;
-    private SqliteRestaurantRepository restaurants;
-    private SqliteDriverRepository drivers;
+    private final Database db;
+    private final SqliteUserRepository users;
+    private final SqliteRestaurantRepository restaurants;
+    private final SqliteDriverRepository drivers;
 
     public SqliteOrderRepository(Database db) {
         this.db = db;

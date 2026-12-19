@@ -18,7 +18,7 @@ import java.util.Optional;
 
 public class SqliteDriverRepository implements DriverRepository {
 
-    private Database db;
+    private final Database db;
 
     public SqliteDriverRepository(Database db) {
         this.db = db;

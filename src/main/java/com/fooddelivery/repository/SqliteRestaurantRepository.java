@@ -15,7 +15,7 @@ import java.util.Optional;
 
 public class SqliteRestaurantRepository implements RestaurantRepository {
 
-    private Database db;
+    private final Database db;
 
     public SqliteRestaurantRepository(Database db) {
         this.db = db;

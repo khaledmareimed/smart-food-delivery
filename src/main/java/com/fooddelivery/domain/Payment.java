@@ -7,12 +7,12 @@ import java.math.BigDecimal;
  */
 public class Payment {
 
-    private String id;
-    private String orderId;
-    private String method;
-    private BigDecimal amount;
-    private BigDecimal change;
-    private String status;
+    private final String id;
+    private final String orderId;
+    private final String method;
+    private final BigDecimal amount;
+    private final BigDecimal change;
+    private final String status;
 
     public Payment(String id, String orderId, String method, BigDecimal amount,
                    BigDecimal change, String status) {
