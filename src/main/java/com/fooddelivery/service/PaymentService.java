@@ -16,10 +16,15 @@ import java.util.List;
  */
 public class PaymentService {
 
-    private OrderRepository orderRepository;
-    private PaymentRepository paymentRepository;
-    private PaymentGateway gateway;
+    private final OrderRepository orderRepository;
+    private final PaymentRepository paymentRepository;
+    private final PaymentGateway gateway;
 
+    /**
+     * @param orderRepository   used to find the order and mark it paid
+     * @param paymentRepository stores every payment attempt
+     * @param gateway           takes the money (the cash register)
+     */
     public PaymentService(OrderRepository orderRepository, PaymentRepository paymentRepository,
                           PaymentGateway gateway) {
         this.orderRepository = orderRepository;
@@ -30,6 +35,12 @@ public class PaymentService {
     /**
      * Pays an order in cash. The amount given must cover the total; the change
      * is stored with the payment. Every attempt is recorded with its status.
+     *
+     * @param orderId     the order to pay
+     * @param amountGiven the cash the customer handed over
+     * @return the accepted payment, with the change
+     * @throws ResourceNotFoundException if the order does not exist
+     * @throws PaymentException          if the payment is not accepted
      */
     public Payment payCash(String orderId, BigDecimal amountGiven) {
         Order order = orderRepository.findById(orderId)
@@ -65,6 +76,10 @@ public class PaymentService {
         return payment;
     }
 
+    /**
+     * @param orderId the order id
+     * @return every payment attempt for the order, oldest first
+     */
     public List<Payment> getPayments(String orderId) {
         return paymentRepository.findByOrderId(orderId);
     }

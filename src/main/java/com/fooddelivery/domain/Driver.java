@@ -7,12 +7,20 @@ import java.util.Objects;
  */
 public class Driver {
 
-    private String id;
-    private String name;
+    private final String id;
+    private final String name;
     private Location location;
-    private double speedKmh;
+    private final double speedKmh;
     private DriverStatus status;
 
+    /**
+     * Creates an available driver.
+     *
+     * @param id       unique identifier
+     * @param name     display name
+     * @param location where the driver is now
+     * @param speedKmh average speed in km/h
+     */
     public Driver(String id, String name, Location location, double speedKmh) {
         if (id == null || id.trim().isEmpty() || name == null || name.trim().isEmpty()) {
             throw new IllegalArgumentException("Driver id and name must not be blank");
@@ -30,30 +38,37 @@ public class Driver {
         this.status = DriverStatus.AVAILABLE;
     }
 
+    /** @return the unique identifier */
     public String getId() {
         return id;
     }
 
+    /** @return the display name */
     public String getName() {
         return name;
     }
 
+    /** @return where the driver is now */
     public Location getLocation() {
         return location;
     }
 
+    /** @param location the driver's new position */
     public void setLocation(Location location) {
         this.location = location;
     }
 
+    /** @return the average speed in km/h, used to pick the fastest driver */
     public double getSpeedKmh() {
         return speedKmh;
     }
 
+    /** @return available or busy */
     public DriverStatus getStatus() {
         return status;
     }
 
+    /** @param status available or busy */
     public void setStatus(DriverStatus status) {
         this.status = status;
     }
@@ -69,17 +84,27 @@ public class Driver {
     }
 
     /**
-     * Checks the vehicle rules for this order. A plain driver can deliver anything.
+     * Checks the vehicle rules for this order. A plain driver can deliver anything;
+     * the vehicle subclasses override this.
+     *
+     * @param order the order to deliver
+     * @return {@code true} if this driver's vehicle can take the order
      */
     public boolean canDeliver(Order order) {
         return true;
     }
 
-    /** Distance from the restaurant to the customer. */
+    /**
+     * Distance from the restaurant to the customer.
+     *
+     * @param order the order
+     * @return the distance in km
+     */
     protected double deliveryDistance(Order order) {
         return order.getRestaurant().getLocation().distanceTo(order.getDeliveryAddress().getLocation());
     }
 
+    /** @return {@code true} if the driver can take a new order */
     public boolean isAvailable() {
         return status == DriverStatus.AVAILABLE;
     }

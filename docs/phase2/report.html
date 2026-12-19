@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Smart Food Delivery - Phase 2 Report</title>
+<style>
+  @page { size: A4; margin: 18mm 16mm; }
+  body { font-family: "DejaVu Sans", Arial, sans-serif; font-size: 10.5pt; line-height: 1.45; color: #1d1d1f; }
+  h1 { font-size: 20pt; margin: 0 0 6px; }
+  h2 { font-size: 15pt; border-bottom: 2px solid #e8632b; padding-bottom: 3px; margin-top: 26px; page-break-after: avoid; }
+  h3 { font-size: 12pt; margin: 18px 0 6px; page-break-after: avoid; }
+  p, li { margin: 4px 0; }
+  table { border-collapse: collapse; width: 100%; margin: 8px 0 12px; font-size: 9.5pt; page-break-inside: avoid; }
+  th, td { border: 1px solid #bbb; padding: 4px 7px; text-align: left; vertical-align: top; }
+  th { background: #f3f3f3; }
+  td.num, th.num { text-align: right; }
+  pre { font-family: "DejaVu Sans Mono", monospace; font-size: 7.8pt; line-height: 1.3; background: #f7f7f7; border: 1px solid #ddd; padding: 7px 9px; white-space: pre-wrap; margin: 4px 0 10px; page-break-inside: avoid; }
+  code { font-family: "DejaVu Sans Mono", monospace; font-size: 9pt; }
+  figure { margin: 10px 0 14px; page-break-inside: avoid; text-align: center; }
+  figure img { max-width: 100%; max-height: 225mm; object-fit: contain; border: 1px solid #ccc; }
+  figcaption { font-size: 9pt; color: #555; margin-top: 3px; }
+  .pair { display: flex; gap: 10px; }
+  .pair > div { flex: 1; min-width: 0; }
+  .label { font-weight: bold; font-size: 9pt; margin-top: 6px; }
+  .cover { height: 245mm; display: flex; flex-direction: column; justify-content: center; text-align: center; page-break-after: always; }
+  .cover h1 { font-size: 26pt; margin-bottom: 8px; }
+  .cover .sub { font-size: 15pt; color: #e8632b; margin-bottom: 40px; }
+  .cover table { width: 70%; margin: 0 auto 30px; font-size: 11pt; }
+  .cover .meta { font-size: 11pt; line-height: 1.9; }
+  .smell { page-break-before: always; }
+  .note { background: #fff6ec; border-left: 4px solid #e8632b; padding: 6px 10px; margin: 8px 0; }
+</style>
+</head>
+<body>
+
+<section class="cover">
+  <div class="meta">An-Najah National University<br>Faculty of Engineering and Information Technology<br>Software Engineering (10636313)</div>
+  <h1 style="margin-top:40px">Smart Food Delivery Management System</h1>
+  <div class="sub">Project Phase 2: Static Analysis, Refactoring, Testing and Documentation</div>
+  <table>
+    <tr><th>Team member</th><th>Student ID</th><th>GitHub</th></tr>
+    <tr><td>Khaled Mareimed</td><td>12323961</td><td>khaledmareimed</td></tr>
+    <tr><td>Zain Siksik</td><td>12323511</td><td>zainsiksik</td></tr>
+  </table>
+  <div class="meta">
+    GitHub repository: https://github.com/khaledmareimed/smart-food-delivery<br>
+    Submission date: 19 December 2026
+  </div>
+</section>
+
+<h2>1. What we did in Phase 2</h2>
+<p>In Phase 1 we built the system (customer, manager and driver screens, SQLite database, 167 JUnit tests and a GitHub Actions build). In Phase 2 we:</p>
+<ol>
+  <li>connected the repository to SonarCloud through GitHub Actions, so every push and pull request is analysed;</li>
+  <li>used the analysis to find code smells and fixed them with refactorings from the course (Extract Method, Remove Duplicate Code, replacing type codes with an enum, immutable fields);</li>
+  <li>checked that the behaviour did not change: all tests still pass and we added tests for code that had none, so coverage went up;</li>
+  <li>generated the Java API documentation with javadoc;</li>
+  <li>updated the UML class diagram and added a diagram of the test classes.</li>
+</ol>
+<p>All the work is on the <code>phase2/refactoring</code> branch and goes into <code>main</code> through a pull request, so the GitHub history shows every step as a separate commit.</p>
+
+<h2>2. Static analysis with SonarCloud</h2>
+<h3>2.1 Setup</h3>
+<p>We followed the course tutorial (GitHub Actions + SonarCloud, Maven project):</p>
+<ul>
+  <li>Imported the GitHub repository in SonarCloud and chose GitHub Actions as the analysis method.</li>
+  <li>Generated a SonarCloud token and saved it in GitHub as the repository secret <code>SONAR_TOKEN</code>.</li>
+  <li>Added <code>sonar.organization</code>, <code>sonar.projectKey</code> and <code>sonar.host.url</code> to the <code>&lt;properties&gt;</code> of <code>pom.xml</code>. We also set <code>sonar.coverage.exclusions</code> to <code>**/presentation/**,**/Main.java</code>, the same exclusion as our JaCoCo check, because the Swing screens are tested by hand.</li>
+  <li>Added a SonarCloud step to <code>.github/workflows/ci.yml</code> after the Maven build. The build runs the tests with the JaCoCo agent, so SonarCloud reads <code>target/site/jacoco/jacoco.xml</code> and shows the coverage. CI uses JDK 17 because the scanner needs it; the code is still compiled for Java 8.</li>
+</ul>
+<pre>      - name: Build and test with coverage
+        run: mvn -B clean verify
+      - name: SonarCloud analysis
+        if: env.SONAR_TOKEN != ''
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: mvn -B org.sonarsource.scanner.maven:sonar-maven-plugin:sonar</pre>
+
+<h3>2.2 Results before and after refactoring</h3>
+<table>
+  <tr><th>Measure</th><th class="num">Before (main, end of Phase 1)</th><th class="num">After (Phase 2)</th></tr>
+  <tr><td>Maintainability issues (code smells)</td><td class="num">121</td><td class="num">0</td></tr>
+  <tr><td>Reliability issues</td><td class="num">91 (rating B)</td><td class="num">0 (rating A)</td></tr>
+  <tr><td>Security issues</td><td class="num">0</td><td class="num">0</td></tr>
+  <tr><td>Technical debt</td><td class="num">628 min</td><td class="num">0 min</td></tr>
+  <tr><td>Coverage (Sonar)</td><td class="num">94.3%</td><td class="num">96.6%</td></tr>
+  <tr><td>Duplications</td><td class="num">0.7%</td><td class="num">0.7%</td></tr>
+  <tr><td>Lines of code</td><td class="num">3,972</td><td class="num">4,016</td></tr>
+</table>
+<p>The 91 reliability issues are the same findings as 91 of the code smells (rule S9438, fields that should be <code>final</code>); Sonar lists that rule under both qualities.</p>
+<figure><img src="img/sonar-before-dashboard.png" alt="Sonar dashboard before refactoring"><figcaption>Figure 1. Dashboard before refactoring: 121 maintainability and 91 reliability issues (SonarQube Community Build run locally with the same Sonar Java rules, "Sonar way extended" profile).</figcaption></figure>
+<figure><img src="img/sonar-after-dashboard.png" alt="Sonar dashboard after refactoring"><figcaption>Figure 2. Dashboard after refactoring: no open issues, coverage 96.6% (same local SonarQube and rules).</figcaption></figure>
+
+<h3>2.3 What Sonar reported</h3>
+<table>
+  <tr><th>Rule</th><th>Meaning</th><th class="num">Before</th><th>Smell from the course catalog</th></tr>
+  <tr><td>S9438</td><td>Private field is never reassigned, make it <code>final</code></td><td class="num">91</td><td>Mutable Objects</td></tr>
+  <tr><td>S1192</td><td>The same string literal is repeated (e.g. "STANDARD" 3 times)</td><td class="num">10</td><td>Primitive Obsession / Duplicated Code</td></tr>
+  <tr><td>S1948</td><td>Non-serializable field in a serializable Swing class</td><td class="num">9</td><td>-</td></tr>
+  <tr><td>S3252</td><td>Static constant used through a subclass</td><td class="num">5</td><td>-</td></tr>
+  <tr><td>S3776</td><td>Cognitive Complexity of a method is above 15</td><td class="num">3</td><td>Long Method</td></tr>
+  <tr><td>S1845</td><td>Method name differs from a field name only by case</td><td class="num">3</td><td>-</td></tr>
+</table>
+<figure><img src="img/sonar-before-services.png" alt="Sonar issues in the service classes"><figcaption>Figure 3. Issues in the service layer before refactoring. <code>assignBestDriver</code> has Cognitive Complexity 27 (limit 15).</figcaption></figure>
+
+<section class="smell">
+<h2>3. Code smells and refactoring</h2>
+<p>We fixed every issue, but the four smells below are the important ones. For each we give the smell name from the lecture catalog, the refactoring we applied, and the code before and after.</p>
+
+<h3>3.1 Long Method: <code>DriverService.assignBestDriver</code></h3>
+<p><b>Smell.</b> The method did five things in one body: load and check the order, find the nearest driver, find the fastest driver, assign, and send two notifications. Sonar measured its Cognitive Complexity as 27 (allowed 15) because of the nested <code>if</code>/<code>for</code>/<code>if</code> blocks in two almost identical loops.</p>
+<p><b>Refactoring: Extract Method.</b> The order checks became <code>findOrderWithoutDriver()</code> and the assignment became <code>assign()</code>. The two loops differed only in what they minimise, distance or travel time, so we wrote one loop that minimises a cost, and <code>costFunction()</code> returns the right cost for the mode. Adding a new mode now only touches <code>costFunction()</code>.</p>
+<div class="label">Before (52 lines, complexity 27)</div>
+<pre>public Order assignBestDriver(String orderId, String mode) {
+    Order order = orderRepository.findById(orderId).orElseThrow(...);
+    if (order.getStatus() == OrderStatus.CANCELLED || order.getStatus() == OrderStatus.DELIVERED) { throw ... }
+    if (order.getDriver() != null) { throw ... }
+    Driver best = null;
+    if (mode.equals("NEAREST")) {
+        double bestDistance = Double.MAX_VALUE;
+        for (Driver d : driverRepository.findAll()) {
+            if (d.getStatus() == DriverStatus.AVAILABLE &amp;&amp; d.canDeliver(order)) {
+                double dist = d.getLocation().distanceTo(order.getRestaurant().getLocation());
+                if (dist &lt; bestDistance) { bestDistance = dist; best = d; }
+            }
+        }
+    } else if (mode.equals("FASTEST")) {
+        double bestTime = Double.MAX_VALUE;
+        for (Driver d : driverRepository.findAll()) {
+            if (d.getStatus() == DriverStatus.AVAILABLE &amp;&amp; d.canDeliver(order)) {
+                double dist = d.getLocation().distanceTo(order.getRestaurant().getLocation())
+                        + order.getRestaurant().getLocation().distanceTo(order.getDeliveryAddress().getLocation());
+                double time = dist / d.getSpeedKmh();
+                if (time &lt; bestTime) { bestTime = time; best = d; }
+            }
+        }
+    } else {
+        throw new IllegalArgumentException("Unknown selection mode: " + mode);
+    }
+    if (best == null) { throw new NoDriverAvailableException("No eligible driver is available right now"); }
+    best.setStatus(DriverStatus.BUSY);
+    order.setDriver(best);
+    driverRepository.save(best);
+    orderRepository.save(order);
+    notificationService.send(order.getCustomer().getId(), "Driver " + best.getName() + " has been assigned ...");
+    notificationService.send(best.getId(), "New delivery " + order.getId() + ": pick up at ...");
+    return order;
+}</pre>
+<div class="label">After</div>
+<pre>public Order assignBestDriver(String orderId, String mode) {
+    Order order = findOrderWithoutDriver(orderId);
+    ToDoubleFunction&lt;Driver&gt; cost = costFunction(order, mode);
+    Driver best = null;
+    double bestCost = Double.MAX_VALUE;
+    for (Driver d : driverRepository.findAll()) {
+        if (d.getStatus() == DriverStatus.AVAILABLE &amp;&amp; d.canDeliver(order)
+                &amp;&amp; cost.applyAsDouble(d) &lt; bestCost) {
+            bestCost = cost.applyAsDouble(d);
+            best = d;
+        }
+    }
+    if (best == null) {
+        throw new NoDriverAvailableException("No eligible driver is available right now");
+    }
+    return assign(order, best);
+}
+
+private static ToDoubleFunction&lt;Driver&gt; costFunction(Order order, String mode) {
+    Location restaurant = order.getRestaurant().getLocation();
+    if ("NEAREST".equals(mode)) {
+        return d -&gt; d.getLocation().distanceTo(restaurant);
+    }
+    if ("FASTEST".equals(mode)) {
+        double toCustomer = restaurant.distanceTo(order.getDeliveryAddress().getLocation());
+        return d -&gt; (d.getLocation().distanceTo(restaurant) + toCustomer) / d.getSpeedKmh();
+    }
+    throw new IllegalArgumentException("Unknown selection mode: " + mode);
+}</pre>
+<p><b>Result.</b> The S3776 issue is gone. <code>OrderService.placeOrder</code> got the same treatment: it was split into <code>checkScheduledTime()</code>, <code>findOpenRestaurant()</code> and <code>applyOrderType()</code>, and it no longer assigns a new value to its <code>orderType</code> parameter (the "Remove Assignments to Parameters" refactoring from the lecture). In the screens, <code>ManagerPanel.refresh()</code> and <code>StatusStepper.paintComponent()</code> (complexity 17) were split the same way.</p>
+
+<h3>3.2 Duplicated Code: driver assignment and restaurant lookup</h3>
+<p><b>Smell.</b> <code>assignDriver</code> (manager picks a driver) and <code>assignBestDriver</code> (automatic) repeated the same 8 lines of order checks and the same 8 lines that mark the driver busy, save both objects and send two notifications. A change to the notification text had to be made twice. <code>RestaurantService</code> repeated the same "find restaurant or throw" block three times (Sonar S1192 on <code>"Restaurant not found: "</code>) and searched the menu with its own loop although <code>Restaurant.findMenuItem()</code> already did that.</p>
+<p><b>Refactoring: Extract Method / Remove Duplicate Code.</b> Both assignment methods now call the shared <code>findOrderWithoutDriver()</code> and <code>assign()</code>. <code>RestaurantService</code> has one private <code>findRestaurant()</code> and reuses <code>Restaurant.findMenuItem()</code>.</p>
+<div class="pair">
+<div><div class="label">Before (copied in both methods)</div>
+<pre>Order order = orderRepository.findById(orderId)
+    .orElseThrow(() -&gt; new ResourceNotFoundException(
+        "Order not found: " + orderId));
+if (order.getStatus() == OrderStatus.CANCELLED
+        || order.getStatus() == OrderStatus.DELIVERED) {
+    throw new InvalidOrderStateException(...);
+}
+if (order.getDriver() != null) {
+    throw new InvalidOrderStateException(
+        "Order already has a driver");
+}
+...
+driver.setStatus(DriverStatus.BUSY);
+order.setDriver(driver);
+driverRepository.save(driver);
+orderRepository.save(order);
+notificationService.send(...customer...);
+notificationService.send(...driver...);
+return order;</pre></div>
+<div><div class="label">After</div>
+<pre>public Order assignDriver(String orderId,
+                          String driverId) {
+    Order order = findOrderWithoutDriver(orderId);
+    Driver driver = getDriver(driverId);
+    if (driver.getStatus() != DriverStatus.AVAILABLE) {
+        throw new NoDriverAvailableException(...);
+    }
+    if (!driver.canDeliver(order)) {
+        throw new NoDriverAvailableException(...);
+    }
+    return assign(order, driver);
+}
+
+// RestaurantService: 3 copies became one
+private Restaurant findRestaurant(String id) {
+    return restaurantRepository.findById(id)
+        .orElseThrow(() -&gt; new ResourceNotFoundException(
+            "Restaurant not found: " + id));
+}</pre></div>
+</div>
+<p>The customer notifications in <code>OrderService</code> had the same problem: <code>"Your order " + id</code> was built in 4 places (S1192). They now go through one <code>notifyCustomer(order, text)</code> method.</p>
+
+<h3>3.3 Primitive Obsession: order type as a String</h3>
+<p><b>Smell.</b> The order type was a plain <code>String</code>. <code>placeOrder</code> compared it with <code>"STANDARD"</code>, <code>"EXPRESS"</code> and <code>"SCHEDULED"</code> in five <code>equals</code> calls, and the customer screen compared it again. A typo such as <code>"EXPRES"</code> would only fail at run time, and the validation lived in the middle of <code>placeOrder</code>. This is the case from the slides: a primitive is used for a value with rules, and the rules are spread across the code.</p>
+<p><b>Refactoring: replace the type code with a type.</b> We added the enum <code>OrderType</code> with a <code>fromText()</code> method that holds the validation in one place. The service works with the enum, and the screen and database still store the name (<code>type.name()</code>), so the database did not change.</p>
+<div class="pair">
+<div><div class="label">Before</div>
+<pre>if (orderType == null) {
+    orderType = "STANDARD";   // reassigns the parameter
+}
+if (orderType.equals("SCHEDULED")) {
+    ...
+} else if (!orderType.equals("STANDARD")
+        &amp;&amp; !orderType.equals("EXPRESS")) {
+    throw new InvalidOrderException(
+        "Unknown order type: " + orderType);
+}
+...
+if (orderType.equals("EXPRESS")) {
+    order.setDeliveryFee(order.getDeliveryFee()
+        .add(new BigDecimal("10.00")));
+    ...
+} else if (orderType.equals("SCHEDULED")) {
+    order.setScheduledTime(scheduledTime);
+}</pre></div>
+<div><div class="label">After</div>
+<pre>public enum OrderType {
+    STANDARD, EXPRESS, SCHEDULED;
+
+    public static OrderType fromText(String text) {
+        if (text == null) {
+            return STANDARD;
+        }
+        for (OrderType type : values()) {
+            if (type.name().equals(text)) {
+                return type;
+            }
+        }
+        throw new InvalidOrderException(
+            "Unknown order type: " + text);
+    }
+}
+
+// OrderService.placeOrder
+OrderType type = OrderType.fromText(orderType);
+checkScheduledTime(type, scheduledTime);
+...
+if (type == OrderType.EXPRESS) {
+    order.setDeliveryFee(order.getDeliveryFee()
+        .add(EXPRESS_EXTRA_FEE));</pre></div>
+</div>
+<p>The magic number <code>10.00</code> also became the named constant <code>EXPRESS_EXTRA_FEE</code>.</p>
+
+<h3>3.4 Mutable Objects: fields that are never reassigned</h3>
+<p><b>Smell.</b> 91 private fields were set once in the constructor but not declared <code>final</code> (S9438), for example all six fields of <code>Payment</code> and the repositories inside every service. Nothing prevented later code from replacing them, so the objects were mutable without any reason. The lecture recommends immutable objects whenever possible, especially for simple value objects like a payment record.</p>
+<p><b>Refactoring.</b> We declared these fields <code>final</code>. <code>Payment</code> is now fully immutable: all fields are final and it has only getters.</p>
+<div class="pair">
+<div><div class="label">Before</div>
+<pre>public class Payment {
+    private String id;
+    private String orderId;
+    private String method;
+    private BigDecimal amount;
+    private BigDecimal change;
+    private String status;
+    ...</pre></div>
+<div><div class="label">After</div>
+<pre>public class Payment {
+    private final String id;
+    private final String orderId;
+    private final String method;
+    private final BigDecimal amount;
+    private final BigDecimal change;
+    private final String status;
+    ...</pre></div>
+</div>
+
+<h3>3.5 Other issues fixed</h3>
+<ul>
+  <li><b>S1845</b>: <code>Theme.card()</code>, <code>muted()</code> and <code>primary()</code> were renamed to <code>cardPanel()</code>, <code>mutedLabel()</code> and <code>primaryButton()</code> so they are not confused with the colour constants <code>CARD</code>, <code>MUTED</code> and <code>PRIMARY</code>.</li>
+  <li><b>S1192</b> in the screens: repeated texts ("Next step", "Status", "Notifications", "login", the font name) became constants.</li>
+  <li><b>S1948</b>: services held by Swing frames are marked <code>transient</code>, because Swing components are <code>Serializable</code> but our services are not.</li>
+  <li><b>S3252</b>: <code>JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED</code> and <code>JFrame.EXIT_ON_CLOSE</code> are now used through the interfaces that declare them (<code>ScrollPaneConstants</code>, <code>WindowConstants</code>).</li>
+</ul>
+</section>
+
+<h2>4. Testing and coverage</h2>
+<p>Tests are written with JUnit 5 and Mockito: services are tested with mocked repositories, and the SQLite repositories are tested against an in-memory database. JaCoCo runs in every Maven build, and the build fails if line or branch coverage drops below 80% (<code>jacoco:check</code> in <code>pom.xml</code>). The coverage report is created with:</p>
+<pre>mvn clean verify        (report in target/site/jacoco/index.html)</pre>
+<p>All 167 Phase 1 tests passed after every refactoring step, so the refactorings did not change the behaviour. We added 4 tests for code that had no test: the manager summary (<code>OrderService.getSummary</code>, with orders in every status and with no orders), <code>RestaurantService.getAllRestaurants</code>, and marking an unknown menu item.</p>
+<table>
+  <tr><th>JaCoCo counter</th><th class="num">Before</th><th class="num">After</th></tr>
+  <tr><td>Tests</td><td class="num">167</td><td class="num">171</td></tr>
+  <tr><td>Line coverage</td><td class="num">92.5%</td><td class="num">94.4%</td></tr>
+  <tr><td>Branch coverage</td><td class="num">92.6%</td><td class="num">95.6%</td></tr>
+  <tr><td>Instruction coverage</td><td class="num">93.1%</td><td class="num">95.7%</td></tr>
+</table>
+<p>Coverage is above the required 80%. The Swing screens (<code>presentation</code> package) are excluded from the measurement because they are tested by hand; we ran a full order through them after the refactoring (customer places an order, manager auto-assigns the nearest driver and moves the order to Preparing, customer sees the progress).</p>
+<figure><img src="img/jacoco-before.png" alt="JaCoCo before"><figcaption>Figure 4. JaCoCo report before Phase 2.</figcaption></figure>
+<figure><img src="img/jacoco-after.png" alt="JaCoCo after"><figcaption>Figure 5. JaCoCo report after Phase 2: 95% of instructions and 95% of branches covered.</figcaption></figure>
+<figure><img src="img/jacoco-after-service.png" alt="JaCoCo service package"><figcaption>Figure 6. Service package after Phase 2. DriverService, which we refactored the most, is 100% covered.</figcaption></figure>
+<figure><img src="img/app-customer-tracking.png" alt="Customer order tracking"><figcaption>Figure 7. Manual check after refactoring: the customer's order tracking (StatusStepper) after the manager assigned a driver and moved the order to Preparing.</figcaption></figure>
+
+<h2>5. UML diagrams</h2>
+<p>The class diagram covers every class of the application (presentation, service, domain, repository, persistence and util packages). It shows the new <code>OrderType</code> enum and the private methods created by the refactoring. The diagrams are written in PlantUML (<code>docs/uml/*.puml</code>) and exported to PNG and SVG.</p>
+<figure><img src="../uml/class-diagram.png" alt="Class diagram"><figcaption>Figure 8. Class diagram after Phase 2.</figcaption></figure>
+<figure><img src="../uml/test-class-diagram.png" alt="Test class diagram" style="max-width:80%"><figcaption>Figure 9. Test classes (src/test/java) and the classes they test.</figcaption></figure>
+
+<h2>6. Java documentation (javadoc)</h2>
+<p>Every public class, constructor and method outside the Swing screens has a Javadoc comment with its parameters, return value and exceptions. We added the <code>maven-javadoc-plugin</code> to the pom; the documentation is generated with:</p>
+<pre>mvn javadoc:javadoc     (HTML in target/reports/apidocs/index.html)
+
+or directly with the JDK tool:
+javadoc -d apidocs -sourcepath src/main/java -subpackages com.fooddelivery -cp &lt;dependencies&gt;</pre>
+<p>The generated HTML is included in the Moodle submission (<code>javadoc.zip</code>).</p>
+<figure><img src="img/javadoc-index.png" alt="Javadoc index"><figcaption>Figure 10. Generated API documentation: package overview.</figcaption></figure>
+<figure><img src="img/javadoc-orderservice.png" alt="Javadoc OrderService"><figcaption>Figure 11. Javadoc page of OrderService.</figcaption></figure>
+
+<h2>7. Conclusion</h2>
+<p>SonarCloud now checks every change automatically. Its first analysis showed 121 maintainability issues. The most important were a method with twice the allowed complexity, duplicated assignment code, string type codes and mutable fields. We fixed them with the refactorings from the course. The tests protected us while refactoring, and the new tests raised branch coverage from 92.6% to 95.6%. The code is now easier to change: a new driver selection mode or order type is added in one place instead of several.</p>
+
+</body>
+</html>

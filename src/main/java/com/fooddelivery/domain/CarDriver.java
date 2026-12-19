@@ -5,6 +5,14 @@ package com.fooddelivery.domain;
  */
 public class CarDriver extends Driver {
 
+    /**
+     * Creates an available car driver.
+     *
+     * @param id       unique identifier
+     * @param name     display name
+     * @param location where the driver is now
+     * @param speedKmh average speed in km/h
+     */
     public CarDriver(String id, String name, Location location, double speedKmh) {
         super(id, name, location, speedKmh);
     }

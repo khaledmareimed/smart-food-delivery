@@ -13,8 +13,9 @@ import java.util.List;
  */
 public class DatabaseNotificationService implements NotificationService {
 
-    private Database db;
+    private final Database db;
 
+    /** @param db the database that stores the notifications */
     public DatabaseNotificationService(Database db) {
         this.db = db;
     }

@@ -28,6 +28,11 @@ public final class Main {
     private Main() {
     }
 
+    /**
+     * Starts the application: opens the database, seeds the demo data and shows the login screen.
+     *
+     * @param args not used
+     */
     public static void main(String[] args) {
         Database db = new Database(Database.DEFAULT_URL);
         SqliteUserRepository users = new SqliteUserRepository(db);

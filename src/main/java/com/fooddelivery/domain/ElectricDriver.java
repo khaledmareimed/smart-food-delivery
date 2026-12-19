@@ -8,6 +8,16 @@ public class ElectricDriver extends Driver {
 
     private double batteryRangeKm;
 
+    /**
+     * Creates an available electric vehicle driver.
+     *
+     * @param id             unique identifier
+     * @param name           display name
+     * @param location       where the driver is now
+     * @param speedKmh       average speed in km/h
+     * @param batteryRangeKm how far the battery still reaches, must not be negative
+     * @throws IllegalArgumentException if the battery range is negative
+     */
     public ElectricDriver(String id, String name, Location location, double speedKmh,
                           double batteryRangeKm) {
         super(id, name, location, speedKmh);
@@ -17,10 +27,12 @@ public class ElectricDriver extends Driver {
         this.batteryRangeKm = batteryRangeKm;
     }
 
+    /** @return how many km the battery still reaches */
     public double getBatteryRangeKm() {
         return batteryRangeKm;
     }
 
+    /** @param batteryRangeKm how many km the battery still reaches */
     public void setBatteryRangeKm(double batteryRangeKm) {
         this.batteryRangeKm = batteryRangeKm;
     }

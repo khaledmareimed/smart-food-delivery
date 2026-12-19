@@ -20,15 +20,19 @@ public class MainFrame extends JFrame {
 
     private static final long serialVersionUID = 1L;
 
-    AuthService authService;
-    RestaurantService restaurantService;
-    OrderService orderService;
-    DriverService driverService;
-    NotificationService notificationService;
-    PaymentService paymentService;
+    /** Name of the login card in the card layout. */
+    private static final String LOGIN_CARD = "login";
 
-    private CardLayout cards = new CardLayout();
-    private JPanel root = new JPanel(cards);
+    // services are not serialized: the frame is never written to a stream
+    transient AuthService authService;
+    transient RestaurantService restaurantService;
+    transient OrderService orderService;
+    transient DriverService driverService;
+    transient NotificationService notificationService;
+    transient PaymentService paymentService;
+
+    private final CardLayout cards = new CardLayout();
+    private final JPanel root = new JPanel(cards);
 
     public MainFrame(AuthService authService, RestaurantService restaurantService,
                      OrderService orderService, DriverService driverService,
@@ -41,14 +45,14 @@ public class MainFrame extends JFrame {
         this.notificationService = notificationService;
         this.paymentService = paymentService;
 
-        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
         setSize(1280, 800);
         setMinimumSize(new java.awt.Dimension(1100, 700));
         setLocationRelativeTo(null);
-        root.add(new LoginPanel(this), "login");
+        root.add(new LoginPanel(this), LOGIN_CARD);
         root.setBackground(Theme.BACKGROUND);
         setContentPane(root);
-        cards.show(root, "login");
+        cards.show(root, LOGIN_CARD);
     }
 
     /** Sets up the FlatLaf look and colors. Call before creating any window. */
@@ -77,8 +81,8 @@ public class MainFrame extends JFrame {
             }
         }
         root.removeAll();
-        root.add(new LoginPanel(this), "login");
-        cards.show(root, "login");
+        root.add(new LoginPanel(this), LOGIN_CARD);
+        cards.show(root, LOGIN_CARD);
         setTitle("Smart Food Delivery");
         root.revalidate();
         root.repaint();
