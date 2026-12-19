@@ -28,9 +28,9 @@ public class LoginPanel extends JPanel {
 
     private static final long serialVersionUID = 1L;
 
-    private JTextField usernameField = new JTextField(18);
-    private JPasswordField passwordField = new JPasswordField(18);
-    private JLabel errorLabel = new JLabel(" ");
+    private final JTextField usernameField = new JTextField(18);
+    private final JPasswordField passwordField = new JPasswordField(18);
+    private final JLabel errorLabel = new JLabel(" ");
 
     public LoginPanel(final MainFrame frame) {
         setLayout(new GridLayout(1, 2));
@@ -38,15 +38,15 @@ public class LoginPanel extends JPanel {
 
         JPanel right = new JPanel(new GridBagLayout());
         right.setBackground(Theme.BACKGROUND);
-        JPanel form = Theme.card(null);
+        JPanel form = Theme.cardPanel(null);
         JPanel fields = new JPanel();
         fields.setOpaque(false);
         fields.setLayout(new BoxLayout(fields, BoxLayout.Y_AXIS));
 
         JLabel title = new JLabel("Welcome back");
-        title.setFont(new Font("SansSerif", Font.BOLD, 24));
+        title.setFont(new Font(Theme.FONT_FAMILY, Font.BOLD, 24));
         fields.add(left(title));
-        fields.add(left(Theme.muted("Sign in to continue")));
+        fields.add(left(Theme.mutedLabel("Sign in to continue")));
         fields.add(Box.createVerticalStrut(18));
         fields.add(left(new JLabel("Username")));
         fields.add(Box.createVerticalStrut(4));
@@ -59,7 +59,7 @@ public class LoginPanel extends JPanel {
         fields.add(left(sized(passwordField)));
         fields.add(Box.createVerticalStrut(16));
 
-        final JButton loginButton = Theme.primary("Log in");
+        final JButton loginButton = Theme.primaryButton("Log in");
         loginButton.setMaximumSize(new Dimension(Integer.MAX_VALUE, 40));
         loginButton.setPreferredSize(new Dimension(300, 40));
         fields.add(left(loginButton));
@@ -67,7 +67,7 @@ public class LoginPanel extends JPanel {
         fields.add(Box.createVerticalStrut(8));
         fields.add(left(errorLabel));
         fields.add(Box.createVerticalStrut(14));
-        fields.add(left(Theme.muted("Demo accounts (click to fill):")));
+        fields.add(left(Theme.mutedLabel("Demo accounts (click to fill):")));
         fields.add(Box.createVerticalStrut(6));
         JPanel demo = new JPanel(new GridLayout(1, 3, 6, 0));
         demo.setOpaque(false);
@@ -144,12 +144,12 @@ public class LoginPanel extends JPanel {
         text.setOpaque(false);
         text.setLayout(new BoxLayout(text, BoxLayout.Y_AXIS));
         JLabel name = new JLabel("<html>Smart Food<br>Delivery</html>");
-        name.setFont(new Font("SansSerif", Font.BOLD, 40));
+        name.setFont(new Font(Theme.FONT_FAMILY, Font.BOLD, 40));
         name.setForeground(Color.WHITE);
         text.add(name);
         text.add(Box.createVerticalStrut(14));
         JLabel tag = new JLabel("Hot food from local restaurants, delivered.");
-        tag.setFont(new Font("SansSerif", Font.PLAIN, 16));
+        tag.setFont(new Font(Theme.FONT_FAMILY, Font.PLAIN, 16));
         tag.setForeground(new Color(255, 255, 255, 230));
         text.add(tag);
         text.add(Box.createVerticalStrut(30));
@@ -157,7 +157,7 @@ public class LoginPanel extends JPanel {
             "Smart driver matching by distance and vehicle", "Pay cash on delivery"};
         for (String p : points) {
             JLabel l = new JLabel("✓  " + p);
-            l.setFont(new Font("SansSerif", Font.PLAIN, 15));
+            l.setFont(new Font(Theme.FONT_FAMILY, Font.PLAIN, 15));
             l.setForeground(Color.WHITE);
             l.setBorder(BorderFactory.createEmptyBorder(5, 0, 5, 0));
             text.add(l);
