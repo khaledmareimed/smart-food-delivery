@@ -34,32 +34,56 @@ public class Payment {
         this.status = status;
     }
 
-    /** @return the unique identifier */
+    /**
+     * Returns the unique identifier.
+     *
+     * @return the unique identifier
+     */
     public String getId() {
         return id;
     }
 
-    /** @return the order being paid */
+    /**
+     * Returns the order being paid.
+     *
+     * @return the order being paid
+     */
     public String getOrderId() {
         return orderId;
     }
 
-    /** @return how it was paid */
+    /**
+     * Returns the payment method.
+     *
+     * @return how it was paid
+     */
     public String getMethod() {
         return method;
     }
 
-    /** @return the money the customer gave */
+    /**
+     * Returns the money the customer gave.
+     *
+     * @return the money the customer gave
+     */
     public BigDecimal getAmount() {
         return amount;
     }
 
-    /** @return the money given back, or {@code null} */
+    /**
+     * Returns the money given back, or {@code null}.
+     *
+     * @return the money given back, or {@code null}
+     */
     public BigDecimal getChange() {
         return change;
     }
 
-    /** @return "PAID", "REJECTED" or "FAILED" */
+    /**
+     * Returns the result of the payment: "PAID", "REJECTED" or "FAILED".
+     *
+     * @return "PAID", "REJECTED" or "FAILED"
+     */
     public String getStatus() {
         return status;
     }

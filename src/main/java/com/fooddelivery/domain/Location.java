@@ -24,12 +24,20 @@ public final class Location {
         this.y = y;
     }
 
-    /** @return the x coordinate in km */
+    /**
+     * Returns the x coordinate in km.
+     *
+     * @return the x coordinate in km
+     */
     public double getX() {
         return x;
     }
 
-    /** @return the y coordinate in km */
+    /**
+     * Returns the y coordinate in km.
+     *
+     * @return the y coordinate in km
+     */
     public double getY() {
         return y;
     }

@@ -16,6 +16,8 @@ public interface NotificationService {
     void send(String userId, String message);
 
     /**
+     * Returns the messages sent to a user, oldest first.
+     *
      * @param userId the user id
      * @return the user's messages, oldest first
      */

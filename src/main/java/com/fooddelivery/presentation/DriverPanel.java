@@ -31,6 +31,8 @@ import java.util.List;
 /**
  * Driver screen: go online/offline, see the current delivery, pick it up,
  * deliver it, collect the cash, and see past deliveries.
+ *
+ * @serial exclude
  */
 public class DriverPanel extends JPanel {
 
@@ -54,6 +56,12 @@ public class DriverPanel extends JPanel {
     private final Timer timer;
     private String currentOrderId;
 
+    /**
+     * Builds the driver screen and starts a timer that refreshes the current delivery.
+     *
+     * @param frame the main window, used for the services and to log out
+     * @param user  the driver who is logged in; its id is the driver id
+     */
     public DriverPanel(MainFrame frame, User user) {
         this.frame = frame;
         this.driverId = user.getId();

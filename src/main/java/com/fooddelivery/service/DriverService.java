@@ -25,6 +25,8 @@ public class DriverService {
     private final NotificationService notificationService;
 
     /**
+     * Creates the service with the objects it depends on.
+     *
      * @param driverRepository    used to find and save drivers
      * @param orderRepository     used to find and save orders
      * @param notificationService tells the customer and the driver about an assignment
@@ -36,7 +38,11 @@ public class DriverService {
         this.notificationService = notificationService;
     }
 
-    /** @return all drivers, available or busy */
+    /**
+     * Returns all drivers, available or busy.
+     *
+     * @return all drivers, available or busy
+     */
     public List<Driver> getAllDrivers() {
         return driverRepository.findAll();
     }
@@ -54,6 +60,8 @@ public class DriverService {
     }
 
     /**
+     * Returns every order assigned to a driver.
+     *
      * @param driverId the driver id
      * @return every order that was given to this driver, oldest first
      */
@@ -62,6 +70,8 @@ public class DriverService {
     }
 
     /**
+     * Returns the order the driver is delivering now.
+     *
      * @param driverId the driver id
      * @return the order the driver is delivering now, or {@code null}
      */
@@ -97,7 +107,11 @@ public class DriverService {
         return driver;
     }
 
-    /** @return the drivers that can take a new order now */
+    /**
+     * Returns the drivers that can take a new order now.
+     *
+     * @return the drivers that can take a new order now
+     */
     public List<Driver> getAvailableDrivers() {
         List<Driver> result = new ArrayList<>();
         for (Driver d : driverRepository.findAll()) {
