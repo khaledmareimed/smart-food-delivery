@@ -10,16 +10,33 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
     steps:
       - uses: actions/checkout@v4
-      - name: Set up JDK 8
+        with:
+          fetch-depth: 0   # SonarCloud needs the full history for blame and new code
+      # The code is still compiled for Java 8 (maven.compiler.release); the Sonar scanner needs 17+.
+      - name: Set up JDK 17
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '8'
+          java-version: '17'
           cache: maven
+      - name: Cache SonarCloud packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.sonar/cache
+          key: ${{ runner.os }}-sonar
+          restore-keys: ${{ runner.os }}-sonar
       - name: Build and test with coverage
         run: mvn -B clean verify
+      - name: SonarCloud analysis
+        # Skipped until the SONAR_TOKEN secret is added (forks and first runs stay green)
+        if: env.SONAR_TOKEN != ''
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: mvn -B org.sonarsource.scanner.maven:sonar-maven-plugin:sonar
       - name: Upload JaCoCo report
         uses: actions/upload-artifact@v4
         with:
