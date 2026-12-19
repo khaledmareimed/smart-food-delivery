@@ -24,5 +24,9 @@ public interface UserRepository {
      */
     Optional<User> findByUsername(String username);
 
+    /**
+     * @param id the user id
+     * @return the user, or empty if there is none with this id
+     */
     Optional<User> findById(String id);
 }

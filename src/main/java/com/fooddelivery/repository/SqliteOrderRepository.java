@@ -19,6 +19,10 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
+/**
+ * Order repository stored in the SQLite {@code orders} and {@code order_items} tables.
+ * Customer, restaurant and driver are loaded through their own repositories.
+ */
 public class SqliteOrderRepository implements OrderRepository {
 
     private final Database db;
@@ -26,6 +30,7 @@ public class SqliteOrderRepository implements OrderRepository {
     private final SqliteRestaurantRepository restaurants;
     private final SqliteDriverRepository drivers;
 
+    /** @param db the open database */
     public SqliteOrderRepository(Database db) {
         this.db = db;
         this.users = new SqliteUserRepository(db);

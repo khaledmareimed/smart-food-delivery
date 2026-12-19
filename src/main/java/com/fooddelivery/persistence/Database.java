@@ -10,10 +10,17 @@ import java.sql.Statement;
  */
 public class Database {
 
+    /** SQLite file used by the application, created in the working folder. */
     public static final String DEFAULT_URL = "jdbc:sqlite:food_delivery.db";
 
     private Connection connection;
 
+    /**
+     * Opens the database and creates the tables if they do not exist.
+     *
+     * @param url JDBC url, for example {@link #DEFAULT_URL}
+     * @throws RuntimeException if the database cannot be opened
+     */
     public Database(String url) {
         try {
             connection = DriverManager.getConnection(url);
@@ -23,15 +30,21 @@ public class Database {
         }
     }
 
-    /** Opens a fresh in-memory database, used by the tests. */
+    /**
+     * Opens a fresh in-memory database, used by the tests.
+     *
+     * @return an empty database with all tables
+     */
     public static Database inMemory() {
         return new Database("jdbc:sqlite::memory:");
     }
 
+    /** @return the open JDBC connection shared by the repositories */
     public Connection getConnection() {
         return connection;
     }
 
+    /** Closes the connection. Errors on close are ignored. */
     public void close() {
         try {
             connection.close();

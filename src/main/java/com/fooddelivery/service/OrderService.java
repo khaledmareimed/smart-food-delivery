@@ -48,12 +48,24 @@ public class OrderService {
         this.orderRepository = orderRepository;
     }
 
+    /**
+     * @param restaurantRepository used to look up the restaurant and its menu
+     * @param orderRepository      used to store and find orders
+     * @param notificationService  tells the customer about cancellations and status changes
+     */
     public OrderService(RestaurantRepository restaurantRepository,
                         OrderRepository orderRepository, NotificationService notificationService) {
         this(restaurantRepository, orderRepository);
         this.notificationService = notificationService;
     }
 
+    /**
+     * @param restaurantRepository used to look up the restaurant and its menu
+     * @param orderRepository      used to store and find orders
+     * @param notificationService  tells the customer about cancellations and status changes
+     * @param driverRepository     used to free the driver when an order ends
+     * @param pricingService       calculates the bill of new orders
+     */
     public OrderService(RestaurantRepository restaurantRepository, OrderRepository orderRepository,
                         NotificationService notificationService, DriverRepository driverRepository,
                         PricingService pricingService) {
@@ -62,6 +74,16 @@ public class OrderService {
         this.pricingService = pricingService;
     }
 
+    /**
+     * Creates the service with every collaborator; this is the one the application uses.
+     *
+     * @param restaurantRepository used to look up the restaurant and its menu
+     * @param orderRepository      used to store and find orders
+     * @param notificationService  tells the customer about cancellations and status changes
+     * @param driverRepository     used to free the driver when an order ends
+     * @param pricingService       calculates the bill of new orders
+     * @param timeProvider         gives the current time, used to check scheduled orders
+     */
     public OrderService(RestaurantRepository restaurantRepository, OrderRepository orderRepository,
                         NotificationService notificationService, DriverRepository driverRepository,
                         PricingService pricingService, TimeProvider timeProvider) {
@@ -93,6 +115,13 @@ public class OrderService {
     /**
      * Same as the other placeOrder but also calculates the bill with the given
      * pricing type (US4.2, US4.3).
+     *
+     * @param customer     who is ordering, must not be null
+     * @param restaurantId the restaurant to order from
+     * @param lines        the requested items and quantities
+     * @param address      where to deliver
+     * @param pricingType  NORMAL, PEAK, EXPRESS or PROMO
+     * @return the saved order, with status Pending
      */
     public Order placeOrder(User customer, String restaurantId,
                             List<OrderLineRequest> lines, DeliveryAddress address, String pricingType) {
@@ -104,6 +133,18 @@ public class OrderService {
      * Places an order of a given type (US5.1, US5.2).
      * EXPRESS adds 10 to the delivery fee, SCHEDULED needs a delivery time in the future,
      * STANDARD follows the normal rules.
+     *
+     * @param customer      who is ordering, must not be null
+     * @param restaurantId  the restaurant to order from
+     * @param lines         the requested items and quantities
+     * @param address       where to deliver
+     * @param pricingType   NORMAL, PEAK, EXPRESS or PROMO
+     * @param orderType     STANDARD, EXPRESS or SCHEDULED; {@code null} means STANDARD
+     * @param scheduledTime delivery time for SCHEDULED orders, otherwise ignored
+     * @return the saved order, with status Pending
+     * @throws ResourceNotFoundException if the restaurant does not exist
+     * @throws InvalidOrderException     if the order type, time or content is invalid
+     * @throws DeliveryPolicyException   if a delivery policy is violated
      */
     public Order placeOrder(User customer, String restaurantId, List<OrderLineRequest> lines,
                             DeliveryAddress address, String pricingType, String orderType,
@@ -185,6 +226,13 @@ public class OrderService {
 
     /**
      * Changes the status of an order and notifies the customer (US3.3, US3.4).
+     * A delivered order frees its driver at the customer's location.
+     *
+     * @param orderId   the order id
+     * @param newStatus the next status of the order
+     * @return the updated order
+     * @throws ResourceNotFoundException  if the order does not exist
+     * @throws InvalidOrderStateException if the change is not allowed or there is no driver yet
      */
     public Order updateStatus(String orderId, OrderStatus newStatus) {
         Order order = getOrder(orderId);
@@ -224,6 +272,12 @@ public class OrderService {
     /**
      * Status change made by the driver from the driver screen. Drivers can
      * only pick up (Out for Delivery) and deliver their own orders.
+     *
+     * @param driverId  the driver making the change
+     * @param orderId   the order id
+     * @param newStatus OUT_FOR_DELIVERY or DELIVERED
+     * @return the updated order
+     * @throws InvalidOrderStateException if the order is not the driver's or the status is not allowed
      */
     public Order updateStatusByDriver(String driverId, String orderId, OrderStatus newStatus) {
         Order order = getOrder(orderId);
@@ -236,7 +290,10 @@ public class OrderService {
         return updateStatus(orderId, newStatus);
     }
 
-    /** @return the status after the given one, or null if there is none */
+    /**
+     * @param status the current status
+     * @return the status after the given one, or {@code null} if there is none
+     */
     public OrderStatus nextStatus(OrderStatus status) {
         if (status == OrderStatus.PENDING) {
             return OrderStatus.CONFIRMED;
@@ -252,7 +309,13 @@ public class OrderService {
         return null;
     }
 
-    /** Moves the order one step forward in its lifecycle. */
+    /**
+     * Moves the order one step forward in its lifecycle.
+     *
+     * @param orderId the order id
+     * @return the updated order
+     * @throws InvalidOrderStateException if the order is already delivered or cancelled
+     */
     public Order advanceStatus(String orderId) {
         Order order = getOrder(orderId);
         OrderStatus next = nextStatus(order.getStatus());
@@ -291,6 +354,8 @@ public class OrderService {
 
     /**
      * Small text report for the manager: orders per status and money collected.
+     *
+     * @return one line with the counts and the amounts
      */
     public String getSummary() {
         List<Order> all = orderRepository.findAll();

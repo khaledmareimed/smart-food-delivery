@@ -15,6 +15,7 @@ public class DatabaseNotificationService implements NotificationService {
 
     private final Database db;
 
+    /** @param db the database that stores the notifications */
     public DatabaseNotificationService(Database db) {
         this.db = db;
     }

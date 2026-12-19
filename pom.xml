@@ -109,6 +109,18 @@
                 </executions>
             </plugin>
             <plugin>
+                <!-- API documentation (phase 2): mvn javadoc:javadoc, output in target/site/apidocs -->
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-javadoc-plugin</artifactId>
+                <version>3.11.2</version>
+                <configuration>
+                    <doctitle>Smart Food Delivery Management System API</doctitle>
+                    <windowtitle>Smart Food Delivery API</windowtitle>
+                    <show>protected</show>
+                    <author>true</author>
+                </configuration>
+            </plugin>
+            <plugin>
                 <groupId>org.codehaus.mojo</groupId>
                 <artifactId>exec-maven-plugin</artifactId>
                 <version>3.1.0</version>

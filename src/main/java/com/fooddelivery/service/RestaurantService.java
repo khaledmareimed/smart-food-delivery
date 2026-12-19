@@ -54,14 +54,27 @@ public class RestaurantService {
         return restaurantRepository.findAll();
     }
 
-    /** Opens or closes a restaurant. */
+    /**
+     * Opens or closes a restaurant.
+     *
+     * @param restaurantId the restaurant id
+     * @param open         {@code true} to open, {@code false} to close
+     * @throws ResourceNotFoundException if the restaurant does not exist
+     */
     public void setRestaurantOpen(String restaurantId, boolean open) {
         Restaurant restaurant = findRestaurant(restaurantId);
         restaurant.setOpen(open);
         restaurantRepository.save(restaurant);
     }
 
-    /** Marks a menu item as available or sold out. */
+    /**
+     * Marks a menu item as available or sold out.
+     *
+     * @param restaurantId the restaurant id
+     * @param menuItemId   the menu item id
+     * @param available    {@code true} if it can be ordered
+     * @throws ResourceNotFoundException if the restaurant or the item does not exist
+     */
     public void setMenuItemAvailable(String restaurantId, String menuItemId, boolean available) {
         Restaurant restaurant = findRestaurant(restaurantId);
         MenuItem item = restaurant.findMenuItem(menuItemId)

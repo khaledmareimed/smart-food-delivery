@@ -10,10 +10,12 @@ import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 
+/** Payment repository stored in the SQLite {@code payments} table. */
 public class SqlitePaymentRepository implements PaymentRepository {
 
     private final Database db;
 
+    /** @param db the open database */
     public SqlitePaymentRepository(Database db) {
         this.db = db;
     }
