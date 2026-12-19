@@ -1,6 +1,6 @@
 @startuml
 !pragma layout smetana
-title Smart Food Delivery - Class Diagram (Phase 1)
+title Smart Food Delivery - Class Diagram (Phase 2)
 skinparam classAttributeIconSize 0
 skinparam linetype ortho
 left to right direction
@@ -36,6 +36,7 @@ package service {
     +getAllRestaurants(): List<Restaurant>
     +setRestaurantOpen(id, open)
     +setMenuItemAvailable(restaurantId, itemId, available)
+    -findRestaurant(restaurantId): Restaurant
   }
   class OrderService {
     +placeOrder(customer, restaurantId, lines, address): Order
@@ -50,6 +51,10 @@ package service {
     +getOrdersFor(User): List<Order>
     +getAllOrders(): List<Order>
     +getSummary(): String
+    -checkScheduledTime(OrderType, time)
+    -findOpenRestaurant(restaurantId): Restaurant
+    -applyOrderType(Order, OrderType, time)
+    -notifyCustomer(Order, text)
   }
   class OrderLineRequest {
     -menuItemId: String
@@ -64,6 +69,9 @@ package service {
     +getAvailableDrivers(): List<Driver>
     +assignDriver(orderId, driverId): Order
     +assignBestDriver(orderId, mode): Order
+    -costFunction(Order, mode): ToDoubleFunction<Driver>
+    -findOrderWithoutDriver(orderId): Order
+    -assign(Order, Driver): Order
   }
   class PricingService {
     +calculateDeliveryFee(distanceKm): BigDecimal
@@ -100,6 +108,12 @@ package domain {
     DELIVERED
     CANCELLED
     +isCancellable(): boolean
+  }
+  enum OrderType {
+    STANDARD
+    EXPRESS
+    SCHEDULED
+    +{static} fromText(text): OrderType
   }
   enum DriverStatus {
     AVAILABLE
@@ -243,6 +257,7 @@ OrderService --> NotificationService
 OrderService --> PricingService
 OrderService --> TimeProvider
 OrderService ..> OrderLineRequest
+OrderService ..> OrderType
 DriverService --> DriverRepository
 DriverService --> OrderRepository
 DriverService --> NotificationService
