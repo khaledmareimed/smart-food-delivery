@@ -27,12 +27,20 @@ public class ElectricDriver extends Driver {
         this.batteryRangeKm = batteryRangeKm;
     }
 
-    /** @return how many km the battery still reaches */
+    /**
+     * Returns how many km the battery still reaches.
+     *
+     * @return how many km the battery still reaches
+     */
     public double getBatteryRangeKm() {
         return batteryRangeKm;
     }
 
-    /** @param batteryRangeKm how many km the battery still reaches */
+    /**
+     * Sets the battery range in km.
+     *
+     * @param batteryRangeKm how many km the battery still reaches
+     */
     public void setBatteryRangeKm(double batteryRangeKm) {
         this.batteryRangeKm = batteryRangeKm;
     }

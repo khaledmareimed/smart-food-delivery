@@ -36,22 +36,38 @@ public class User {
         return s == null || s.trim().isEmpty();
     }
 
-    /** @return the unique identifier */
+    /**
+     * Returns the unique identifier.
+     *
+     * @return the unique identifier
+     */
     public String getId() {
         return id;
     }
 
-    /** @return the login name */
+    /**
+     * Returns the login name.
+     *
+     * @return the login name
+     */
     public String getUsername() {
         return username;
     }
 
-    /** @return the hashed password */
+    /**
+     * Returns the hashed password.
+     *
+     * @return the hashed password
+     */
     public String getPasswordHash() {
         return passwordHash;
     }
 
-    /** @return the user's role */
+    /**
+     * Returns the user's role.
+     *
+     * @return the user's role
+     */
     public Role getRole() {
         return role;
     }

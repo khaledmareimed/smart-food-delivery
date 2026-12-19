@@ -25,6 +25,10 @@ public interface RestaurantRepository {
      */
     Optional<Restaurant> findById(String id);
 
-    /** @return all restaurants, open and closed, in insertion order */
+    /**
+     * Returns all restaurants, open and closed, in insertion order.
+     *
+     * @return all restaurants, open and closed, in insertion order
+     */
     List<Restaurant> findAll();
 }

@@ -27,6 +27,8 @@ public enum OrderStatus {
     }
 
     /**
+     * Tells whether an order in this state can still be cancelled.
+     *
      * @return {@code true} if an order in this state has not yet entered
      *         preparation and may therefore still be cancelled
      */

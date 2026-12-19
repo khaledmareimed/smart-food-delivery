@@ -24,7 +24,11 @@ public class SqliteDriverRepository implements DriverRepository {
 
     private final Database db;
 
-    /** @param db the open database */
+    /**
+     * Creates the repository on an open database.
+     *
+     * @param db the open database
+     */
     public SqliteDriverRepository(Database db) {
         this.db = db;
     }

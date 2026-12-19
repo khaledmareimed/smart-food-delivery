@@ -21,6 +21,8 @@ public class PaymentService {
     private final PaymentGateway gateway;
 
     /**
+     * Creates the service with the objects it depends on.
+     *
      * @param orderRepository   used to find the order and mark it paid
      * @param paymentRepository stores every payment attempt
      * @param gateway           takes the money (the cash register)
@@ -77,6 +79,8 @@ public class PaymentService {
     }
 
     /**
+     * Returns every payment attempt for an order.
+     *
      * @param orderId the order id
      * @return every payment attempt for the order, oldest first
      */

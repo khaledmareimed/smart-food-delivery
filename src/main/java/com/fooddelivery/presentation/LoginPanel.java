@@ -23,6 +23,8 @@ import java.awt.GridLayout;
 
 /**
  * Login screen: brand panel on the left, login form on the right.
+ *
+ * @serial exclude
  */
 public class LoginPanel extends JPanel {
 
@@ -32,6 +34,11 @@ public class LoginPanel extends JPanel {
     private final JPasswordField passwordField = new JPasswordField(18);
     private final JLabel errorLabel = new JLabel(" ");
 
+    /**
+     * Builds the login screen.
+     *
+     * @param frame the main window that opens the right screen after a successful login
+     */
     public LoginPanel(final MainFrame frame) {
         setLayout(new GridLayout(1, 2));
         add(brandPanel());

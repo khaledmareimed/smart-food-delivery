@@ -27,6 +27,8 @@ import java.util.List;
 
 /**
  * Manager screen: dashboard, orders (status, drivers, payment), drivers, restaurants.
+ *
+ * @serial exclude
  */
 public class ManagerPanel extends JPanel {
 
@@ -62,6 +64,12 @@ public class ManagerPanel extends JPanel {
     private final DefaultTableModel menuModel = CustomerPanel.readOnlyModel("Id", "Item", "Price", "Available");
     private final JTable menuTable = new JTable(menuModel);
 
+    /**
+     * Builds the manager screen with the orders, drivers and restaurants tabs.
+     *
+     * @param frame the main window, used for the services and to log out
+     * @param user  the manager who is logged in
+     */
     public ManagerPanel(MainFrame frame, User user) {
         this.frame = frame;
         setLayout(new BorderLayout());

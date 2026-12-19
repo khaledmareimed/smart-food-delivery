@@ -16,6 +16,8 @@ public class RestaurantService {
     private final RestaurantRepository restaurantRepository;
 
     /**
+     * Creates the service with the objects it depends on.
+     *
      * @param restaurantRepository the repository used to look up restaurants
      */
     public RestaurantService(RestaurantRepository restaurantRepository) {
@@ -49,7 +51,11 @@ public class RestaurantService {
         return restaurant.getAvailableMenuItems();
     }
 
-    /** @return all restaurants, open or closed (manager screen) */
+    /**
+     * Returns all restaurants, open or closed (manager screen).
+     *
+     * @return all restaurants, open or closed (manager screen)
+     */
     public List<Restaurant> getAllRestaurants() {
         return restaurantRepository.findAll();
     }

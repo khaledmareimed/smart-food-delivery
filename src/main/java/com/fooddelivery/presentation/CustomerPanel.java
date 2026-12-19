@@ -47,6 +47,8 @@ import java.util.Map;
 /**
  * Customer screen: browse restaurants and menus, build a cart, place orders,
  * track and cancel them, read notifications.
+ *
+ * @serial exclude
  */
 public class CustomerPanel extends JPanel {
 
@@ -90,6 +92,12 @@ public class CustomerPanel extends JPanel {
     private final DefaultListModel<String> notificationModel = new DefaultListModel<>();
     private final JTabbedPane tabs = new JTabbedPane();
 
+    /**
+     * Builds the customer screen and loads the open restaurants.
+     *
+     * @param frame the main window, used for the services and to log out
+     * @param user  the customer who is logged in
+     */
     public CustomerPanel(MainFrame frame, User user) {
         this.frame = frame;
         this.user = user;

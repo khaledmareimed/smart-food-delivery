@@ -15,6 +15,8 @@ public final class OrderItem {
     private final int quantity;
 
     /**
+     * Creates one order line.
+     *
      * @param item     the ordered menu item, must not be null
      * @param quantity how many units, must be at least 1
      * @throws IllegalArgumentException if the item is null or the quantity is below 1
@@ -32,27 +34,47 @@ public final class OrderItem {
         this.quantity = quantity;
     }
 
-    /** @return the menu item id */
+    /**
+     * Returns the menu item id.
+     *
+     * @return the menu item id
+     */
     public String getMenuItemId() {
         return menuItemId;
     }
 
-    /** @return the item name at the time of ordering */
+    /**
+     * Returns the item name at the time of ordering.
+     *
+     * @return the item name at the time of ordering
+     */
     public String getName() {
         return name;
     }
 
-    /** @return the unit price at the time of ordering */
+    /**
+     * Returns the unit price at the time of ordering.
+     *
+     * @return the unit price at the time of ordering
+     */
     public BigDecimal getUnitPrice() {
         return unitPrice;
     }
 
-    /** @return the number of units */
+    /**
+     * Returns the number of units.
+     *
+     * @return the number of units
+     */
     public int getQuantity() {
         return quantity;
     }
 
-    /** @return unit price multiplied by quantity */
+    /**
+     * Returns the price of this line: unit price multiplied by quantity.
+     *
+     * @return unit price multiplied by quantity
+     */
     public BigDecimal getSubtotal() {
         return unitPrice.multiply(BigDecimal.valueOf(quantity));
     }

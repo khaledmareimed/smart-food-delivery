@@ -16,11 +16,17 @@ public interface DriverRepository {
     void save(Driver driver);
 
     /**
+     * Looks up a driver by its id.
+     *
      * @param id the driver id
      * @return the driver, or empty if there is none with this id
      */
     Optional<Driver> findById(String id);
 
-    /** @return all drivers */
+    /**
+     * Returns all drivers.
+     *
+     * @return all drivers
+     */
     List<Driver> findAll();
 }

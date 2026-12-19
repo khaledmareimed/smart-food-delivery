@@ -14,6 +14,8 @@ import java.awt.RenderingHints;
 
 /**
  * Draws the order lifecycle as a row of dots so the customer can track the order.
+ *
+ * @serial exclude
  */
 class StatusStepper extends JPanel {
 
