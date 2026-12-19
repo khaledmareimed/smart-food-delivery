@@ -51,19 +51,19 @@
 <h2>1. What we did in Phase 2</h2>
 <p>In Phase 1 we built the system (customer, manager and driver screens, SQLite database, 167 JUnit tests and a GitHub Actions build). In Phase 2 we:</p>
 <ol>
-  <li>connected the repository to SonarCloud through GitHub Actions, so every push and pull request is analysed;</li>
+  <li>connected the repository to SonarCloud and added a GitHub Actions step that analyses every push and pull request;</li>
   <li>used the analysis to find code smells and fixed them with refactorings from the course (Extract Method, Remove Duplicate Code, replacing type codes with an enum, immutable fields);</li>
   <li>checked that the behaviour did not change: all tests still pass and we added tests for code that had none, so coverage went up;</li>
   <li>generated the Java API documentation with javadoc;</li>
   <li>updated the UML class diagram and added a diagram of the test classes.</li>
 </ol>
-<p>All the work is on the <code>phase2/refactoring</code> branch and goes into <code>main</code> through a pull request, so the GitHub history shows every step as a separate commit.</p>
+<p>The work was done on the branches <code>phase2/sonarcloud</code> and <code>phase2/refactoring</code> and merged into <code>main</code> through pull requests #1 and #2, so the GitHub history shows every step as a separate commit.</p>
 
 <h2>2. Static analysis with SonarCloud</h2>
 <h3>2.1 Setup</h3>
 <p>We followed the course tutorial (GitHub Actions + SonarCloud, Maven project):</p>
 <ul>
-  <li>Imported the GitHub repository in SonarCloud and chose GitHub Actions as the analysis method.</li>
+  <li>Logged in to SonarCloud with GitHub, created the organization <code>khaledmareimed</code> (Free plan), imported the repository as project <code>khaledmareimed_smart-food-delivery</code> and turned off Automatic Analysis, because the analysis is started from Maven.</li>
   <li>Generated a SonarCloud token and saved it in GitHub as the repository secret <code>SONAR_TOKEN</code>.</li>
   <li>Added <code>sonar.organization</code>, <code>sonar.projectKey</code> and <code>sonar.host.url</code> to the <code>&lt;properties&gt;</code> of <code>pom.xml</code>. We also set <code>sonar.coverage.exclusions</code> to <code>**/presentation/**,**/Main.java</code>, the same exclusion as our JaCoCo check, because the Swing screens are tested by hand.</li>
   <li>Added a SonarCloud step to <code>.github/workflows/ci.yml</code> after the Maven build. The build runs the tests with the JaCoCo agent, so SonarCloud reads <code>target/site/jacoco/jacoco.xml</code> and shows the coverage. CI uses JDK 17 because the scanner needs it; the code is still compiled for Java 8.</li>
@@ -75,10 +75,30 @@
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: mvn -B org.sonarsource.scanner.maven:sonar-maven-plugin:sonar</pre>
+<p class="note">GitHub Actions is disabled on our GitHub account, so the workflow could not run yet. We ran the same two Maven commands from the command line with the token, once on <code>main</code> before the merge and once after it:</p>
+<pre>SONAR_TOKEN=... mvn -B clean verify org.sonarsource.scanner.maven:sonar-maven-plugin:sonar</pre>
 
-<h3>2.2 Results before and after refactoring</h3>
+<h3>2.2 SonarCloud results before and after refactoring</h3>
 <table>
-  <tr><th>Measure</th><th class="num">Before (main, end of Phase 1)</th><th class="num">After (Phase 2)</th></tr>
+  <tr><th>Measure</th><th class="num">Before (main, commit 53baa8b)</th><th class="num">After (main, commit f5f0372)</th></tr>
+  <tr><td>Reliability issues (bugs)</td><td class="num">3 (rating E)</td><td class="num">0 (rating A)</td></tr>
+  <tr><td>Maintainability issues (code smells)</td><td class="num">3 (rating A)</td><td class="num">0 (rating A)</td></tr>
+  <tr><td>Security issues</td><td class="num">0</td><td class="num">0</td></tr>
+  <tr><td>Technical debt</td><td class="num">30 min</td><td class="num">0 min</td></tr>
+  <tr><td>Coverage</td><td class="num">94.3%</td><td class="num">96.6%</td></tr>
+  <tr><td>Duplications</td><td class="num">0.7%</td><td class="num">0.7%</td></tr>
+  <tr><td>Lines of code</td><td class="num">3,997</td><td class="num">4,054</td></tr>
+</table>
+<p>The three bugs (rule S2095, blocker) were JDBC statements that stay open when a query throws, in <code>Database.createTables</code>, <code>SqlitePaymentRepository.count</code> and <code>SqliteOrderRepository.loadItems</code>. The three code smells were the S1845 names in <code>Theme</code> (section 3.5).</p>
+<figure><img src="img/sonarcloud-before-dashboard.png" alt="SonarCloud dashboard before refactoring"><figcaption>Figure 1. SonarCloud dashboard of main before refactoring: 3 reliability issues (rating E) and 3 maintainability issues.</figcaption></figure>
+<figure><img src="img/sonarcloud-before-issues.png" alt="SonarCloud issues before refactoring"><figcaption>Figure 2. SonarCloud open issues before refactoring: the resource leaks (S2095) are blockers.</figcaption></figure>
+<figure><img src="img/sonarcloud-after-dashboard.png" alt="SonarCloud dashboard after refactoring"><figcaption>Figure 3. SonarCloud dashboard of main after merging the Phase 2 pull requests: no open issues, all ratings A, coverage 96.6%.</figcaption></figure>
+<figure><img src="img/sonarcloud-activity.png" alt="SonarCloud activity graph"><figcaption>Figure 4. SonarCloud activity: open issues went from 6 to 0 between the two analyses.</figcaption></figure>
+
+<h3>2.3 Deeper analysis with the extended rule set</h3>
+<p>The SonarCloud Free plan uses the default "Sonar way" quality profile and does not let us change it. That profile has only part of the Java rules, so it found few code smells. To find the smells the course talks about, we also ran the same scanner against SonarQube Community Build on our own machine with the built-in "Sonar way extended" profile. The rest of this section and section 3 use that analysis.</p>
+<table>
+  <tr><th>Measure</th><th class="num">Before (extended rules)</th><th class="num">After (extended rules)</th></tr>
   <tr><td>Maintainability issues (code smells)</td><td class="num">121</td><td class="num">0</td></tr>
   <tr><td>Reliability issues</td><td class="num">91 (rating B)</td><td class="num">0 (rating A)</td></tr>
   <tr><td>Security issues</td><td class="num">0</td><td class="num">0</td></tr>
@@ -88,10 +108,10 @@
   <tr><td>Lines of code</td><td class="num">3,972</td><td class="num">4,016</td></tr>
 </table>
 <p>The 91 reliability issues are the same findings as 91 of the code smells (rule S9438, fields that should be <code>final</code>); Sonar lists that rule under both qualities.</p>
-<figure><img src="img/sonar-before-dashboard.png" alt="Sonar dashboard before refactoring"><figcaption>Figure 1. Dashboard before refactoring: 121 maintainability and 91 reliability issues (SonarQube Community Build run locally with the same Sonar Java rules, "Sonar way extended" profile).</figcaption></figure>
-<figure><img src="img/sonar-after-dashboard.png" alt="Sonar dashboard after refactoring"><figcaption>Figure 2. Dashboard after refactoring: no open issues, coverage 96.6% (same local SonarQube and rules).</figcaption></figure>
+<figure><img src="img/sonar-before-dashboard.png" alt="Sonar dashboard before refactoring"><figcaption>Figure 5. Dashboard before refactoring: 121 maintainability and 91 reliability issues (SonarQube Community Build run locally with the same Sonar Java rules, "Sonar way extended" profile).</figcaption></figure>
+<figure><img src="img/sonar-after-dashboard.png" alt="Sonar dashboard after refactoring"><figcaption>Figure 6. Dashboard after refactoring: no open issues, coverage 96.6% (same local SonarQube and rules).</figcaption></figure>
 
-<h3>2.3 What Sonar reported</h3>
+<h3>2.4 Rules reported by the extended analysis</h3>
 <table>
   <tr><th>Rule</th><th>Meaning</th><th class="num">Before</th><th>Smell from the course catalog</th></tr>
   <tr><td>S9438</td><td>Private field is never reassigned, make it <code>final</code></td><td class="num">91</td><td>Mutable Objects</td></tr>
@@ -101,7 +121,7 @@
   <tr><td>S3776</td><td>Cognitive Complexity of a method is above 15</td><td class="num">3</td><td>Long Method</td></tr>
   <tr><td>S1845</td><td>Method name differs from a field name only by case</td><td class="num">3</td><td>-</td></tr>
 </table>
-<figure><img src="img/sonar-before-services.png" alt="Sonar issues in the service classes"><figcaption>Figure 3. Issues in the service layer before refactoring. <code>assignBestDriver</code> has Cognitive Complexity 27 (limit 15).</figcaption></figure>
+<figure><img src="img/sonar-before-services.png" alt="Sonar issues in the service classes"><figcaption>Figure 7. Issues in the service layer before refactoring. <code>assignBestDriver</code> has Cognitive Complexity 27 (limit 15).</figcaption></figure>
 
 <section class="smell">
 <h2>3. Code smells and refactoring</h2>
@@ -305,6 +325,7 @@ if (type == OrderType.EXPRESS) {
   <li><b>S1845</b>: <code>Theme.card()</code>, <code>muted()</code> and <code>primary()</code> were renamed to <code>cardPanel()</code>, <code>mutedLabel()</code> and <code>primaryButton()</code> so they are not confused with the colour constants <code>CARD</code>, <code>MUTED</code> and <code>PRIMARY</code>.</li>
   <li><b>S1192</b> in the screens: repeated texts ("Next step", "Status", "Notifications", "login", the font name) became constants.</li>
   <li><b>S1948</b>: services held by Swing frames are marked <code>transient</code>, because Swing components are <code>Serializable</code> but our services are not.</li>
+  <li><b>S2095</b> (SonarCloud bugs): the three JDBC statements are now opened in <code>try</code>-with-resources, so they are closed even when a query fails.</li>
   <li><b>S3252</b>: <code>JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED</code> and <code>JFrame.EXIT_ON_CLOSE</code> are now used through the interfaces that declare them (<code>ScrollPaneConstants</code>, <code>WindowConstants</code>).</li>
 </ul>
 </section>
@@ -321,15 +342,15 @@ if (type == OrderType.EXPRESS) {
   <tr><td>Instruction coverage</td><td class="num">93.1%</td><td class="num">95.7%</td></tr>
 </table>
 <p>Coverage is above the required 80%. The Swing screens (<code>presentation</code> package) are excluded from the measurement because they are tested by hand; we ran a full order through them after the refactoring (customer places an order, manager auto-assigns the nearest driver and moves the order to Preparing, customer sees the progress).</p>
-<figure><img src="img/jacoco-before.png" alt="JaCoCo before"><figcaption>Figure 4. JaCoCo report before Phase 2.</figcaption></figure>
-<figure><img src="img/jacoco-after.png" alt="JaCoCo after"><figcaption>Figure 5. JaCoCo report after Phase 2: 95% of instructions and 95% of branches covered.</figcaption></figure>
-<figure><img src="img/jacoco-after-service.png" alt="JaCoCo service package"><figcaption>Figure 6. Service package after Phase 2. DriverService, which we refactored the most, is 100% covered.</figcaption></figure>
-<figure><img src="img/app-customer-tracking.png" alt="Customer order tracking"><figcaption>Figure 7. Manual check after refactoring: the customer's order tracking (StatusStepper) after the manager assigned a driver and moved the order to Preparing.</figcaption></figure>
+<figure><img src="img/jacoco-before.png" alt="JaCoCo before"><figcaption>Figure 8. JaCoCo report before Phase 2.</figcaption></figure>
+<figure><img src="img/jacoco-after.png" alt="JaCoCo after"><figcaption>Figure 9. JaCoCo report after Phase 2: 95% of instructions and 95% of branches covered.</figcaption></figure>
+<figure><img src="img/jacoco-after-service.png" alt="JaCoCo service package"><figcaption>Figure 10. Service package after Phase 2. DriverService, which we refactored the most, is 100% covered.</figcaption></figure>
+<figure><img src="img/app-customer-tracking.png" alt="Customer order tracking"><figcaption>Figure 11. Manual check after refactoring: the customer's order tracking (StatusStepper) after the manager assigned a driver and moved the order to Preparing.</figcaption></figure>
 
 <h2>5. UML diagrams</h2>
 <p>The class diagram covers every class of the application (presentation, service, domain, repository, persistence and util packages). It shows the new <code>OrderType</code> enum and the private methods created by the refactoring. The diagrams are written in PlantUML (<code>docs/uml/*.puml</code>) and exported to PNG and SVG.</p>
-<figure><img src="../uml/class-diagram.png" alt="Class diagram"><figcaption>Figure 8. Class diagram after Phase 2.</figcaption></figure>
-<figure><img src="../uml/test-class-diagram.png" alt="Test class diagram" style="max-width:80%"><figcaption>Figure 9. Test classes (src/test/java) and the classes they test.</figcaption></figure>
+<figure><img src="../uml/class-diagram.png" alt="Class diagram"><figcaption>Figure 12. Class diagram after Phase 2.</figcaption></figure>
+<figure><img src="../uml/test-class-diagram.png" alt="Test class diagram" style="max-width:80%"><figcaption>Figure 13. Test classes (src/test/java) and the classes they test.</figcaption></figure>
 
 <h2>6. Java documentation (javadoc)</h2>
 <p>Every public class, constructor and method outside the Swing screens has a Javadoc comment with its parameters, return value and exceptions. We added the <code>maven-javadoc-plugin</code> to the pom; the documentation is generated with:</p>
@@ -338,11 +359,11 @@ if (type == OrderType.EXPRESS) {
 or directly with the JDK tool:
 javadoc -d apidocs -sourcepath src/main/java -subpackages com.fooddelivery -cp &lt;dependencies&gt;</pre>
 <p>The generated HTML is included in the Moodle submission (<code>javadoc.zip</code>).</p>
-<figure><img src="img/javadoc-index.png" alt="Javadoc index"><figcaption>Figure 10. Generated API documentation: package overview.</figcaption></figure>
-<figure><img src="img/javadoc-orderservice.png" alt="Javadoc OrderService"><figcaption>Figure 11. Javadoc page of OrderService.</figcaption></figure>
+<figure><img src="img/javadoc-index.png" alt="Javadoc index"><figcaption>Figure 14. Generated API documentation: package overview.</figcaption></figure>
+<figure><img src="img/javadoc-orderservice.png" alt="Javadoc OrderService"><figcaption>Figure 15. Javadoc page of OrderService.</figcaption></figure>
 
 <h2>7. Conclusion</h2>
-<p>SonarCloud now checks every change automatically. Its first analysis showed 121 maintainability issues. The most important were a method with twice the allowed complexity, duplicated assignment code, string type codes and mutable fields. We fixed them with the refactorings from the course. The tests protected us while refactoring, and the new tests raised branch coverage from 92.6% to 95.6%. The code is now easier to change: a new driver selection mode or order type is added in one place instead of several.</p>
+<p>SonarCloud found 3 resource-leak bugs and 3 code smells on <code>main</code>, and the extended rule set found 121 maintainability issues. After the Phase 2 pull requests SonarCloud shows no open issues. The most important were a method with twice the allowed complexity, duplicated assignment code, string type codes and mutable fields. We fixed them with the refactorings from the course. The tests protected us while refactoring, and the new tests raised branch coverage from 92.6% to 95.6%. The code is now easier to change: a new driver selection mode or order type is added in one place instead of several.</p>
 
 </body>
 </html>
