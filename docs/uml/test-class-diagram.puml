@@ -1,0 +1,103 @@
+@startuml
+!pragma layout smetana
+title Test classes (src/test/java) and the classes they test
+skinparam classAttributeIconSize 0
+hide empty members
+left to right direction
+
+package "tests: domain" {
+  class DeliveryAddressTest
+  class DriverTest
+  class DriverTypesTest
+  class LocationTest
+  class MenuItemTest
+  class OrderItemTest
+  class OrderLifecycleTest
+  class OrderStatusTest
+  class OrderTest
+  class RestaurantTest
+  class UserTest
+}
+package "tests: service" {
+  class AuthServiceTest
+  class DriverServiceTest
+  class DriverTypeAssignmentTest
+  class DriverWorkflowTest
+  class OrderNotificationTest
+  class OrderServiceTest
+  class OrderStatusServiceTest
+  class OrderTypesTest
+  class PaymentServiceTest
+  class PricingServiceTest
+  class RestaurantServiceTest
+}
+package "tests: repository, persistence, util" {
+  class SqliteDriverRepositoryTest
+  class SqlitePaymentRepositoryTest
+  class SqliteRepositoriesTest
+  class DatabaseTest
+  class PasswordHasherTest
+}
+
+package "classes under test" {
+  class DeliveryAddress
+  class Driver
+  class "BicycleDriver / MotorcycleDriver\nCarDriver / ElectricDriver" as DriverTypes
+  class Location
+  class MenuItem
+  class OrderItem
+  class Order
+  enum OrderStatus
+  enum OrderType
+  class Restaurant
+  class User
+  class AuthService
+  class DriverService
+  class OrderService
+  class PricingService
+  class PaymentService
+  class RestaurantService
+  class "SqliteUserRepository / SqliteRestaurantRepository\nSqliteOrderRepository" as SqliteRepos
+  class SqliteDriverRepository
+  class SqlitePaymentRepository
+  class DatabaseNotificationService
+  class Database
+  class PasswordHasher
+}
+
+DeliveryAddressTest ..> DeliveryAddress
+DriverTest ..> Driver
+DriverTypesTest ..> DriverTypes
+LocationTest ..> Location
+MenuItemTest ..> MenuItem
+OrderItemTest ..> OrderItem
+OrderLifecycleTest ..> Order
+OrderStatusTest ..> OrderStatus
+OrderTest ..> Order
+RestaurantTest ..> Restaurant
+UserTest ..> User
+
+AuthServiceTest ..> AuthService
+DriverServiceTest ..> DriverService
+DriverTypeAssignmentTest ..> DriverService
+DriverTypeAssignmentTest ..> DriverTypes
+DriverWorkflowTest ..> DriverService
+DriverWorkflowTest ..> OrderService
+OrderNotificationTest ..> OrderService
+OrderServiceTest ..> OrderService
+OrderStatusServiceTest ..> OrderService
+OrderTypesTest ..> OrderService
+OrderTypesTest ..> OrderType
+PaymentServiceTest ..> PaymentService
+PricingServiceTest ..> PricingService
+RestaurantServiceTest ..> RestaurantService
+
+SqliteDriverRepositoryTest ..> SqliteDriverRepository
+SqliteDriverRepositoryTest ..> DatabaseNotificationService
+SqlitePaymentRepositoryTest ..> SqlitePaymentRepository
+SqliteRepositoriesTest ..> SqliteRepos
+DatabaseTest ..> Database
+PasswordHasherTest ..> PasswordHasher
+
+note "Service tests use Mockito mocks for the\nrepositories, NotificationService, PaymentGateway\nand TimeProvider. Repository tests use an\nin-memory SQLite database (Database.inMemory())." as N1
+@enduml
