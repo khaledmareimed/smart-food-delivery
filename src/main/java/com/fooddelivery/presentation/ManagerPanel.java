@@ -31,34 +31,36 @@ import java.util.List;
 public class ManagerPanel extends JPanel {
 
     private static final long serialVersionUID = 1L;
+    private static final String NEXT_STEP = "Next step";
+    private static final String STATUS = "Status";
 
-    private MainFrame frame;
+    private final MainFrame frame;
 
-    private JLabel totalOrders = new JLabel("0");
-    private JLabel pendingOrders = new JLabel("0");
-    private JLabel activeOrders = new JLabel("0");
-    private JLabel deliveredOrders = new JLabel("0");
-    private JLabel collected = new JLabel("0");
+    private final JLabel totalOrders = new JLabel("0");
+    private final JLabel pendingOrders = new JLabel("0");
+    private final JLabel activeOrders = new JLabel("0");
+    private final JLabel deliveredOrders = new JLabel("0");
+    private final JLabel collected = new JLabel("0");
 
-    private DefaultTableModel ordersModel = CustomerPanel.readOnlyModel("Order", "Customer",
-            "Restaurant", "Type", "Items", "Status", "Driver", "Total", "Payment");
-    private JTable ordersTable = new JTable(ordersModel);
-    private JLabel orderInfo = new JLabel();
-    private JButton advanceButton = Theme.primary("Next step");
-    private JButton cancelButton = Theme.danger("Cancel order");
-    private JComboBox<String> modeBox = new JComboBox<>(new String[] {"NEAREST", "FASTEST"});
-    private JButton autoButton = Theme.secondary("Auto assign");
-    private JComboBox<Driver> driverBox = new JComboBox<>();
-    private JButton assignButton = Theme.secondary("Assign");
-    private JButton payButton = Theme.secondary("Take cash payment");
+    private final DefaultTableModel ordersModel = CustomerPanel.readOnlyModel("Order", "Customer",
+            "Restaurant", "Type", "Items", STATUS, "Driver", "Total", "Payment");
+    private final JTable ordersTable = new JTable(ordersModel);
+    private final JLabel orderInfo = new JLabel();
+    private final JButton advanceButton = Theme.primaryButton(NEXT_STEP);
+    private final JButton cancelButton = Theme.danger("Cancel order");
+    private final JComboBox<String> modeBox = new JComboBox<>(new String[] {"NEAREST", "FASTEST"});
+    private final JButton autoButton = Theme.secondary("Auto assign");
+    private final JComboBox<Driver> driverBox = new JComboBox<>();
+    private final JButton assignButton = Theme.secondary("Assign");
+    private final JButton payButton = Theme.secondary("Take cash payment");
 
-    private DefaultTableModel driversModel = CustomerPanel.readOnlyModel("Id", "Name", "Vehicle",
-            "Max distance", "Location", "Speed km/h", "Status", "Current order");
-    private DefaultTableModel restaurantsModel = CustomerPanel.readOnlyModel("Id", "Restaurant",
+    private final DefaultTableModel driversModel = CustomerPanel.readOnlyModel("Id", "Name", "Vehicle",
+            "Max distance", "Location", "Speed km/h", STATUS, "Current order");
+    private final DefaultTableModel restaurantsModel = CustomerPanel.readOnlyModel("Id", "Restaurant",
             "Open", "Min order", "Radius km");
-    private JTable restaurantsTable = new JTable(restaurantsModel);
-    private DefaultTableModel menuModel = CustomerPanel.readOnlyModel("Id", "Item", "Price", "Available");
-    private JTable menuTable = new JTable(menuModel);
+    private final JTable restaurantsTable = new JTable(restaurantsModel);
+    private final DefaultTableModel menuModel = CustomerPanel.readOnlyModel("Id", "Item", "Price", "Available");
+    private final JTable menuTable = new JTable(menuModel);
 
     public ManagerPanel(MainFrame frame, User user) {
         this.frame = frame;
@@ -88,7 +90,7 @@ public class ManagerPanel extends JPanel {
         stats.add(Theme.statCard("Collected", collected, Theme.PRIMARY));
         page.add(stats, BorderLayout.NORTH);
 
-        JPanel list = Theme.card("All orders");
+        JPanel list = Theme.cardPanel("All orders");
         Theme.styleTable(ordersTable);
         ordersTable.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         ordersTable.getSelectionModel().addListSelectionListener(e -> {
@@ -102,13 +104,13 @@ public class ManagerPanel extends JPanel {
         list.add(Theme.row(refresh), BorderLayout.SOUTH);
         page.add(list, BorderLayout.CENTER);
 
-        JPanel side = Theme.card("Selected order");
+        JPanel side = Theme.cardPanel("Selected order");
         side.setPreferredSize(new Dimension(420, 0));
         side.add(Theme.htmlScroll(orderInfo), BorderLayout.CENTER);
 
         JPanel actions = new JPanel(new GridLayout(0, 1, 0, 8));
         actions.setOpaque(false);
-        actions.add(section("Status"));
+        actions.add(section(STATUS));
         actions.add(Theme.row(advanceButton, cancelButton));
         actions.add(section("Driver"));
         actions.add(Theme.row(modeBox, autoButton));
@@ -128,7 +130,7 @@ public class ManagerPanel extends JPanel {
     }
 
     private static JLabel section(String text) {
-        JLabel l = Theme.muted(text.toUpperCase());
+        JLabel l = Theme.mutedLabel(text.toUpperCase());
         l.setBorder(BorderFactory.createEmptyBorder(6, 0, 0, 0));
         return l;
     }
@@ -150,7 +152,7 @@ public class ManagerPanel extends JPanel {
         if (!has) {
             orderInfo.setText("<html><span style='color:" + Theme.hex(Theme.MUTED)
                     + "'>Select an order on the left.</span></html>");
-            advanceButton.setText("Next step");
+            advanceButton.setText(NEXT_STEP);
             return;
         }
         Order o = frame.orderService.getOrder(id);
@@ -164,7 +166,7 @@ public class ManagerPanel extends JPanel {
                         + o.getDeliveryAddress() + "<br>Driver: " + driver + "<br><br>"));
 
         OrderStatus next = frame.orderService.nextStatus(o.getStatus());
-        advanceButton.setText(next == null ? "Next step" : "Move to " + Theme.nice(next));
+        advanceButton.setText(next == null ? NEXT_STEP : "Move to " + Theme.nice(next));
         advanceButton.setEnabled(next != null);
         cancelButton.setEnabled(o.getStatus().isCancellable());
         boolean canAssign = o.getDriver() == null && CustomerPanel.isActive(o.getStatus());
@@ -258,11 +260,11 @@ public class ManagerPanel extends JPanel {
 
     private JPanel buildDriversTab() {
         JPanel page = Theme.page();
-        JPanel card = Theme.card("Drivers");
+        JPanel card = Theme.cardPanel("Drivers");
         JTable table = new JTable(driversModel);
         Theme.styleTable(table);
         card.add(new JScrollPane(table));
-        card.add(Theme.muted("Bicycle: up to 3 km  |  Motorcycle: up to 10 km  |  Car: any distance, "
+        card.add(Theme.mutedLabel("Bicycle: up to 3 km  |  Motorcycle: up to 10 km  |  Car: any distance, "
                 + "needed for 10+ items  |  Electric: battery must cover the whole trip"), BorderLayout.SOUTH);
         page.add(card);
         return page;
@@ -272,7 +274,7 @@ public class ManagerPanel extends JPanel {
 
     private JPanel buildRestaurantsTab() {
         JPanel page = Theme.page();
-        JPanel left = Theme.card("Restaurants");
+        JPanel left = Theme.cardPanel("Restaurants");
         Theme.styleTable(restaurantsTable);
         restaurantsTable.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         restaurantsTable.getSelectionModel().addListSelectionListener(e -> {
@@ -293,7 +295,7 @@ public class ManagerPanel extends JPanel {
         });
         left.add(Theme.row(toggleOpen), BorderLayout.SOUTH);
 
-        JPanel right = Theme.card("Menu");
+        JPanel right = Theme.cardPanel("Menu");
         Theme.styleTable(menuTable);
         right.add(new JScrollPane(menuTable));
         JButton toggleItem = Theme.secondary("Available / sold out");
@@ -350,6 +352,19 @@ public class ManagerPanel extends JPanel {
 
     void refresh() {
         String selected = selectedOrderId();
+        refreshOrders();
+        for (int i = 0; i < ordersModel.getRowCount(); i++) {
+            if (ordersModel.getValueAt(i, 0).equals(selected)) {
+                ordersTable.setRowSelectionInterval(i, i);
+            }
+        }
+        showSelected();
+        refreshDrivers();
+        refreshRestaurants();
+    }
+
+    /** Fills the orders table (newest first) and the dashboard counters. */
+    private void refreshOrders() {
         List<Order> orders = frame.orderService.getAllOrders();
         ordersModel.setRowCount(0);
         int pending = 0;
@@ -378,13 +393,9 @@ public class ManagerPanel extends JPanel {
         activeOrders.setText(String.valueOf(active));
         deliveredOrders.setText(String.valueOf(delivered));
         collected.setText(Theme.money(money));
-        for (int i = 0; i < ordersModel.getRowCount(); i++) {
-            if (ordersModel.getValueAt(i, 0).equals(selected)) {
-                ordersTable.setRowSelectionInterval(i, i);
-            }
-        }
-        showSelected();
+    }
 
+    private void refreshDrivers() {
         driversModel.setRowCount(0);
         for (Driver d : frame.driverService.getAllDrivers()) {
             Order current = frame.driverService.getCurrentOrder(d.getId());
@@ -392,6 +403,5 @@ public class ManagerPanel extends JPanel {
                 d.getMaxDistanceKm() == 0 ? "No limit" : d.getMaxDistanceKm() + " km", d.getLocation(),
                 d.getSpeedKmh(), d.getStatus(), current == null ? "-" : current.getId()});
         }
-        refreshRestaurants();
     }
 }

@@ -6,6 +6,7 @@ import com.fooddelivery.domain.MenuItem;
 import com.fooddelivery.domain.Order;
 import com.fooddelivery.domain.OrderItem;
 import com.fooddelivery.domain.OrderStatus;
+import com.fooddelivery.domain.OrderType;
 import com.fooddelivery.domain.Restaurant;
 import com.fooddelivery.domain.User;
 import com.fooddelivery.service.OrderLineRequest;
@@ -50,42 +51,44 @@ import java.util.Map;
 public class CustomerPanel extends JPanel {
 
     private static final long serialVersionUID = 1L;
+    private static final String NOTIFICATIONS = "Notifications";
     static final DateTimeFormatter TIME = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
 
-    private MainFrame frame;
-    private User user;
+    private final MainFrame frame;
+    private final transient User user;
 
-    private DefaultListModel<Restaurant> restaurantModel = new DefaultListModel<>();
-    private JList<Restaurant> restaurantList = new JList<>(restaurantModel);
-    private JLabel menuTitle = new JLabel("Pick a restaurant");
-    private DefaultTableModel menuModel = readOnlyModel("Item", "Price");
-    private JTable menuTable = new JTable(menuModel);
-    private List<MenuItem> currentMenu = new ArrayList<>();
+    private final DefaultListModel<Restaurant> restaurantModel = new DefaultListModel<>();
+    private final JList<Restaurant> restaurantList = new JList<>(restaurantModel);
+    private final JLabel menuTitle = new JLabel("Pick a restaurant");
+    private final DefaultTableModel menuModel = readOnlyModel("Item", "Price");
+    private final JTable menuTable = new JTable(menuModel);
+    private transient List<MenuItem> currentMenu = new ArrayList<>();
 
     // cart: menu item id -> quantity, plus the items themselves
-    private Map<String, Integer> cart = new LinkedHashMap<>();
-    private Map<String, MenuItem> cartItems = new LinkedHashMap<>();
+    private final Map<String, Integer> cart = new LinkedHashMap<>();
+    private final transient Map<String, MenuItem> cartItems = new LinkedHashMap<>();
     private String cartRestaurantId;
-    private DefaultTableModel cartModel = readOnlyModel("Item", "Qty", "Subtotal");
-    private JTable cartTable = new JTable(cartModel);
-    private JLabel cartTotal = new JLabel();
-    private JLabel cartRestaurant = Theme.muted(" ");
+    private final DefaultTableModel cartModel = readOnlyModel("Item", "Qty", "Subtotal");
+    private final JTable cartTable = new JTable(cartModel);
+    private final JLabel cartTotal = new JLabel();
+    private final JLabel cartRestaurant = Theme.mutedLabel(" ");
 
-    private JTextField streetField = new JTextField("Main Street 5");
-    private JTextField xField = new JTextField("3");
-    private JTextField yField = new JTextField("4");
-    private JComboBox<String> pricingBox = new JComboBox<>(new String[] {"NORMAL", "EXPRESS", "PROMO"});
-    private JComboBox<String> typeBox = new JComboBox<>(new String[] {"STANDARD", "EXPRESS", "SCHEDULED"});
-    private JTextField scheduleField = new JTextField();
+    private final JTextField streetField = new JTextField("Main Street 5");
+    private final JTextField xField = new JTextField("3");
+    private final JTextField yField = new JTextField("4");
+    private final JComboBox<String> pricingBox = new JComboBox<>(new String[] {"NORMAL", "EXPRESS", "PROMO"});
+    private final JComboBox<String> typeBox = new JComboBox<>(new String[] {OrderType.STANDARD.name(), OrderType.EXPRESS.name(),
+        OrderType.SCHEDULED.name()});
+    private final JTextField scheduleField = new JTextField();
 
-    private DefaultTableModel ordersModel = readOnlyModel("Order", "Restaurant", "Type", "Status",
+    private final DefaultTableModel ordersModel = readOnlyModel("Order", "Restaurant", "Type", "Status",
             "Driver", "Total", "Payment");
-    private JTable ordersTable = new JTable(ordersModel);
-    private StatusStepper stepper = new StatusStepper();
-    private JLabel orderDetails = new JLabel();
-    private JButton cancelButton = Theme.danger("Cancel order");
-    private DefaultListModel<String> notificationModel = new DefaultListModel<>();
-    private JTabbedPane tabs = new JTabbedPane();
+    private final JTable ordersTable = new JTable(ordersModel);
+    private final StatusStepper stepper = new StatusStepper();
+    private final JLabel orderDetails = new JLabel();
+    private final JButton cancelButton = Theme.danger("Cancel order");
+    private final DefaultListModel<String> notificationModel = new DefaultListModel<>();
+    private final JTabbedPane tabs = new JTabbedPane();
 
     public CustomerPanel(MainFrame frame, User user) {
         this.frame = frame;
@@ -96,7 +99,7 @@ public class CustomerPanel extends JPanel {
 
         tabs.addTab("Order food", buildOrderTab());
         tabs.addTab("My orders", buildMyOrdersTab());
-        tabs.addTab("Notifications", buildNotificationsTab());
+        tabs.addTab(NOTIFICATIONS, buildNotificationsTab());
         tabs.addChangeListener(e -> {
             refreshOrders();
             refreshNotifications();
@@ -124,7 +127,7 @@ public class CustomerPanel extends JPanel {
     private JPanel buildOrderTab() {
         JPanel page = Theme.page();
 
-        JPanel restaurants = Theme.card("Open restaurants");
+        JPanel restaurants = Theme.cardPanel("Open restaurants");
         restaurantList.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         restaurantList.setFixedCellHeight(58);
         restaurantList.setCellRenderer(new DefaultListCellRenderer() {
@@ -148,12 +151,12 @@ public class CustomerPanel extends JPanel {
                 loadMenu();
             }
         });
-        restaurants.add(new JScrollPane(restaurantList, JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED,
-                JScrollPane.HORIZONTAL_SCROLLBAR_NEVER));
+        restaurants.add(new JScrollPane(restaurantList, javax.swing.ScrollPaneConstants.VERTICAL_SCROLLBAR_AS_NEEDED,
+                javax.swing.ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER));
         restaurants.setPreferredSize(new Dimension(260, 0));
         page.add(restaurants, BorderLayout.WEST);
 
-        JPanel menu = Theme.card(null);
+        JPanel menu = Theme.cardPanel(null);
         menuTitle.setFont(Theme.SUBTITLE);
         menu.add(menuTitle, BorderLayout.NORTH);
         Theme.styleTable(menuTable);
@@ -169,10 +172,10 @@ public class CustomerPanel extends JPanel {
         menu.add(new JScrollPane(menuTable), BorderLayout.CENTER);
         final JSpinner qty = new JSpinner(new SpinnerNumberModel(1, 1, 50, 1));
         qty.setPreferredSize(new Dimension(70, 34));
-        JButton add = Theme.primary("Add to cart");
+        JButton add = Theme.primaryButton("Add to cart");
         add.addActionListener(e -> addToCart((Integer) qty.getValue()));
         menu.add(Theme.row(new JLabel("Quantity"), qty, add,
-                Theme.muted("  tip: double-click an item to add one")), BorderLayout.SOUTH);
+                Theme.mutedLabel("  tip: double-click an item to add one")), BorderLayout.SOUTH);
         page.add(menu, BorderLayout.CENTER);
 
         page.add(buildCartAndCheckout(), BorderLayout.EAST);
@@ -184,7 +187,7 @@ public class CustomerPanel extends JPanel {
         column.setOpaque(false);
         column.setPreferredSize(new Dimension(380, 0));
 
-        JPanel cartCard = Theme.card("Your cart");
+        JPanel cartCard = Theme.cardPanel("Your cart");
         Theme.styleTable(cartTable);
         cartCard.add(new JScrollPane(cartTable), BorderLayout.CENTER);
         JButton remove = Theme.secondary("Remove");
@@ -200,7 +203,7 @@ public class CustomerPanel extends JPanel {
         cartCard.add(cartBottom, BorderLayout.SOUTH);
         column.add(cartCard, BorderLayout.CENTER);
 
-        JPanel checkout = Theme.card("Delivery & checkout");
+        JPanel checkout = Theme.cardPanel("Delivery & checkout");
         JPanel form = new JPanel(new GridBagLayout());
         form.setOpaque(false);
         GridBagConstraints c = new GridBagConstraints();
@@ -210,9 +213,9 @@ public class CustomerPanel extends JPanel {
         y = formRow(form, c, y, "Street", streetField);
         JPanel xy = new JPanel(new GridLayout(1, 4, 6, 0));
         xy.setOpaque(false);
-        xy.add(Theme.muted("X (km)"));
+        xy.add(Theme.mutedLabel("X (km)"));
         xy.add(xField);
-        xy.add(Theme.muted("Y (km)"));
+        xy.add(Theme.mutedLabel("Y (km)"));
         xy.add(yField);
         y = formRow(form, c, y, "Location", xy);
         y = formRow(form, c, y, "Pricing", pricingBox);
@@ -220,7 +223,7 @@ public class CustomerPanel extends JPanel {
         scheduleField.putClientProperty("JTextField.placeholderText", "yyyy-MM-dd HH:mm");
         scheduleField.setEnabled(false);
         typeBox.addActionListener(e -> {
-            boolean scheduled = "SCHEDULED".equals(typeBox.getSelectedItem());
+            boolean scheduled = OrderType.SCHEDULED.name().equals(typeBox.getSelectedItem());
             scheduleField.setEnabled(scheduled);
             if (scheduled && scheduleField.getText().trim().isEmpty()) {
                 scheduleField.setText(LocalDateTime.now().plusHours(2).withMinute(0).format(TIME));
@@ -230,9 +233,9 @@ public class CustomerPanel extends JPanel {
         checkout.add(form, BorderLayout.CENTER);
         JPanel south = new JPanel(new BorderLayout(0, 6));
         south.setOpaque(false);
-        south.add(Theme.muted("<html><div style='width:300px'>Express pricing doubles the delivery fee. Promo gives 15% off "
+        south.add(Theme.mutedLabel("<html><div style='width:300px'>Express pricing doubles the delivery fee. Promo gives 15% off "
                 + "(max 20 NIS). Express orders add 10 NIS.</div></html>"), BorderLayout.NORTH);
-        JButton place = Theme.primary("Place order");
+        JButton place = Theme.primaryButton("Place order");
         place.setPreferredSize(new Dimension(0, 42));
         place.addActionListener(e -> placeOrder());
         south.add(place, BorderLayout.SOUTH);
@@ -346,7 +349,7 @@ public class CustomerPanel extends JPanel {
     }
 
     LocalDateTime readScheduledTime() {
-        if (!"SCHEDULED".equals(typeBox.getSelectedItem()) || scheduleField.getText().trim().isEmpty()) {
+        if (!OrderType.SCHEDULED.name().equals(typeBox.getSelectedItem()) || scheduleField.getText().trim().isEmpty()) {
             return null;
         }
         return LocalDateTime.parse(scheduleField.getText().trim(), TIME);
@@ -414,7 +417,7 @@ public class CustomerPanel extends JPanel {
 
     private JPanel buildMyOrdersTab() {
         JPanel page = Theme.page();
-        JPanel list = Theme.card("Your orders");
+        JPanel list = Theme.cardPanel("Your orders");
         Theme.styleTable(ordersTable);
         ordersTable.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         ordersTable.getSelectionModel().addListSelectionListener(e -> {
@@ -428,7 +431,7 @@ public class CustomerPanel extends JPanel {
         list.add(Theme.row(refresh), BorderLayout.SOUTH);
         page.add(list, BorderLayout.CENTER);
 
-        JPanel details = Theme.card("Order tracking");
+        JPanel details = Theme.cardPanel("Order tracking");
         details.add(Theme.below(stepper, Theme.htmlScroll(orderDetails)), BorderLayout.CENTER);
         cancelButton.addActionListener(e -> cancelSelected());
         details.add(Theme.row(cancelButton), BorderLayout.SOUTH);
@@ -514,7 +517,7 @@ public class CustomerPanel extends JPanel {
 
     private JPanel buildNotificationsTab() {
         JPanel page = Theme.page();
-        JPanel card = Theme.card("Notifications");
+        JPanel card = Theme.cardPanel(NOTIFICATIONS);
         JList<String> list = new JList<>(notificationModel);
         list.setCellRenderer(new DefaultListCellRenderer() {
             private static final long serialVersionUID = 1L;
@@ -541,7 +544,7 @@ public class CustomerPanel extends JPanel {
             notificationModel.addElement(all.get(i));
         }
         if (tabs.getTabCount() > 2) {
-            tabs.setTitleAt(2, all.isEmpty() ? "Notifications" : "Notifications (" + all.size() + ")");
+            tabs.setTitleAt(2, all.isEmpty() ? NOTIFICATIONS : NOTIFICATIONS + " (" + all.size() + ")");
         }
     }
 
