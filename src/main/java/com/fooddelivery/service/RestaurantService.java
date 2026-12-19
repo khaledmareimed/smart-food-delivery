@@ -45,9 +45,7 @@ public class RestaurantService {
      * @throws ResourceNotFoundException if the restaurant does not exist
      */
     public List<MenuItem> getAvailableMenu(String restaurantId) {
-        Restaurant restaurant = restaurantRepository.findById(restaurantId)
-                .orElseThrow(() -> new ResourceNotFoundException(
-                        "Restaurant not found: " + restaurantId));
+        Restaurant restaurant = findRestaurant(restaurantId);
         return restaurant.getAvailableMenuItems();
     }
 
@@ -58,28 +56,23 @@ public class RestaurantService {
 
     /** Opens or closes a restaurant. */
     public void setRestaurantOpen(String restaurantId, boolean open) {
-        Restaurant restaurant = restaurantRepository.findById(restaurantId)
-                .orElseThrow(() -> new ResourceNotFoundException(
-                        "Restaurant not found: " + restaurantId));
+        Restaurant restaurant = findRestaurant(restaurantId);
         restaurant.setOpen(open);
         restaurantRepository.save(restaurant);
     }
 
     /** Marks a menu item as available or sold out. */
     public void setMenuItemAvailable(String restaurantId, String menuItemId, boolean available) {
-        Restaurant restaurant = restaurantRepository.findById(restaurantId)
-                .orElseThrow(() -> new ResourceNotFoundException(
-                        "Restaurant not found: " + restaurantId));
-        MenuItem item = null;
-        for (MenuItem m : restaurant.getMenu()) {
-            if (m.getId().equals(menuItemId)) {
-                item = m;
-            }
-        }
-        if (item == null) {
-            throw new ResourceNotFoundException("Menu item not found: " + menuItemId);
-        }
+        Restaurant restaurant = findRestaurant(restaurantId);
+        MenuItem item = restaurant.findMenuItem(menuItemId)
+                .orElseThrow(() -> new ResourceNotFoundException("Menu item not found: " + menuItemId));
         item.setAvailable(available);
         restaurantRepository.save(restaurant);
+    }
+
+    private Restaurant findRestaurant(String restaurantId) {
+        return restaurantRepository.findById(restaurantId)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Restaurant not found: " + restaurantId));
     }
 }
