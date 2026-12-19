@@ -38,47 +38,83 @@ public class Driver {
         this.status = DriverStatus.AVAILABLE;
     }
 
-    /** @return the unique identifier */
+    /**
+     * Returns the unique identifier.
+     *
+     * @return the unique identifier
+     */
     public String getId() {
         return id;
     }
 
-    /** @return the display name */
+    /**
+     * Returns the display name.
+     *
+     * @return the display name
+     */
     public String getName() {
         return name;
     }
 
-    /** @return where the driver is now */
+    /**
+     * Returns the driver's current location.
+     *
+     * @return where the driver is now
+     */
     public Location getLocation() {
         return location;
     }
 
-    /** @param location the driver's new position */
+    /**
+     * Sets the location.
+     *
+     * @param location the driver's new position
+     */
     public void setLocation(Location location) {
         this.location = location;
     }
 
-    /** @return the average speed in km/h, used to pick the fastest driver */
+    /**
+     * Returns the average speed in km/h, used to pick the fastest driver.
+     *
+     * @return the average speed in km/h, used to pick the fastest driver
+     */
     public double getSpeedKmh() {
         return speedKmh;
     }
 
-    /** @return available or busy */
+    /**
+     * Returns whether the driver is available or busy.
+     *
+     * @return available or busy
+     */
     public DriverStatus getStatus() {
         return status;
     }
 
-    /** @param status available or busy */
+    /**
+     * Sets the status.
+     *
+     * @param status available or busy
+     */
     public void setStatus(DriverStatus status) {
         this.status = status;
     }
 
-    /** @return the vehicle type shown in the GUI and stored in the database */
+    /**
+     * Returns the vehicle type shown in the GUI and stored in the database.
+     *
+     * @return the vehicle type shown in the GUI and stored in the database
+     */
     public String getType() {
         return "STANDARD";
     }
 
-    /** @return how far this driver can go in one trip, 0 = no limit */
+    /**
+     * Returns how far this driver can go in one trip (0 means no limit).
+     *
+     * @return how far this driver can go in one trip, 0 = no limit
+     */
     public double getMaxDistanceKm() {
         return 0;
     }
@@ -104,7 +140,11 @@ public class Driver {
         return order.getRestaurant().getLocation().distanceTo(order.getDeliveryAddress().getLocation());
     }
 
-    /** @return {@code true} if the driver can take a new order */
+    /**
+     * Returns {@code true} if the driver can take a new order.
+     *
+     * @return {@code true} if the driver can take a new order
+     */
     public boolean isAvailable() {
         return status == DriverStatus.AVAILABLE;
     }

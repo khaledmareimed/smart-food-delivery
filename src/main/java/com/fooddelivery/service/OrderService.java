@@ -39,6 +39,8 @@ public class OrderService {
     private TimeProvider timeProvider;
 
     /**
+     * Creates the service with only the repositories; no notifications are sent (used by tests).
+     *
      * @param restaurantRepository used to look up the restaurant and its menu
      * @param orderRepository      used to store and find orders
      */
@@ -49,6 +51,8 @@ public class OrderService {
     }
 
     /**
+     * Creates the service with repositories and notifications; no pricing service (used by tests).
+     *
      * @param restaurantRepository used to look up the restaurant and its menu
      * @param orderRepository      used to store and find orders
      * @param notificationService  tells the customer about cancellations and status changes
@@ -60,6 +64,8 @@ public class OrderService {
     }
 
     /**
+     * Creates the service without a clock; the system clock is used for scheduled orders.
+     *
      * @param restaurantRepository used to look up the restaurant and its menu
      * @param orderRepository      used to store and find orders
      * @param notificationService  tells the customer about cancellations and status changes
@@ -291,6 +297,8 @@ public class OrderService {
     }
 
     /**
+     * Returns the status that follows the given one in the order lifecycle.
+     *
      * @param status the current status
      * @return the status after the given one, or {@code null} if there is none
      */
@@ -325,7 +333,11 @@ public class OrderService {
         return updateStatus(orderId, next);
     }
 
-    /** @return every order, used by the manager screen */
+    /**
+     * Returns every order, used by the manager screen.
+     *
+     * @return every order, used by the manager screen
+     */
     public List<Order> getAllOrders() {
         return orderRepository.findAll();
     }

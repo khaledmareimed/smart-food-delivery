@@ -12,6 +12,8 @@ public final class DeliveryAddress {
     private final Location location;
 
     /**
+     * Creates a delivery address.
+     *
      * @param street   the street description, may be null (then the address is invalid)
      * @param location the map location, may be null (then the address is invalid)
      */
@@ -20,17 +22,29 @@ public final class DeliveryAddress {
         this.location = location;
     }
 
-    /** @return the street description */
+    /**
+     * Returns the street description.
+     *
+     * @return the street description
+     */
     public String getStreet() {
         return street;
     }
 
-    /** @return the map location */
+    /**
+     * Returns the map location.
+     *
+     * @return the map location
+     */
     public Location getLocation() {
         return location;
     }
 
-    /** @return {@code true} if the street is not blank and the location is set */
+    /**
+     * Returns {@code true} if the street is not blank and the location is set.
+     *
+     * @return {@code true} if the street is not blank and the location is set
+     */
     public boolean isValid() {
         return street != null && !street.trim().isEmpty() && location != null;
     }

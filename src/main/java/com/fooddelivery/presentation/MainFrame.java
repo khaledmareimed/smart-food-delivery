@@ -15,6 +15,8 @@ import java.awt.CardLayout;
 
 /**
  * Main window. Switches between the login screen and the customer / manager screens.
+ *
+ * @serial exclude
  */
 public class MainFrame extends JFrame {
 
@@ -34,6 +36,16 @@ public class MainFrame extends JFrame {
     private final CardLayout cards = new CardLayout();
     private final JPanel root = new JPanel(cards);
 
+    /**
+     * Creates the main window and shows the login screen.
+     *
+     * @param authService         checks user names and passwords
+     * @param restaurantService   restaurants and menus
+     * @param orderService        placing and tracking orders
+     * @param driverService       drivers and driver assignment
+     * @param notificationService messages shown to each user
+     * @param paymentService      cash payments
+     */
     public MainFrame(AuthService authService, RestaurantService restaurantService,
                      OrderService orderService, DriverService driverService,
                      NotificationService notificationService, PaymentService paymentService) {

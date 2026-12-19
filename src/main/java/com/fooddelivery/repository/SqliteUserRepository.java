@@ -14,7 +14,11 @@ public class SqliteUserRepository implements UserRepository {
 
     private final Database db;
 
-    /** @param db the open database */
+    /**
+     * Creates the repository on an open database.
+     *
+     * @param db the open database
+     */
     public SqliteUserRepository(Database db) {
         this.db = db;
     }

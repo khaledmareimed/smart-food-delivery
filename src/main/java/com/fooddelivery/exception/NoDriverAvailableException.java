@@ -8,7 +8,11 @@ public class NoDriverAvailableException extends RuntimeException {
 
     private static final long serialVersionUID = 1L;
 
-    /** @param message explains why no driver could be assigned */
+    /**
+     * Creates the exception with a message for the user.
+     *
+     * @param message explains why no driver could be assigned
+     */
     public NoDriverAvailableException(String message) {
         super(message);
     }

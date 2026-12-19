@@ -18,6 +18,8 @@ public class AuthService {
     private final UserRepository userRepository;
 
     /**
+     * Creates the service with the objects it depends on.
+     *
      * @param userRepository the repository used to look up users
      */
     public AuthService(UserRepository userRepository) {

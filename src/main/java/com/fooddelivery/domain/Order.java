@@ -75,32 +75,56 @@ public class Order {
         this.deliveryAddress = deliveryAddress;
     }
 
-    /** @return the unique identifier */
+    /**
+     * Returns the unique identifier.
+     *
+     * @return the unique identifier
+     */
     public String getId() {
         return id;
     }
 
-    /** @return the customer who placed the order */
+    /**
+     * Returns the customer who placed the order.
+     *
+     * @return the customer who placed the order
+     */
     public User getCustomer() {
         return customer;
     }
 
-    /** @return the restaurant preparing the order */
+    /**
+     * Returns the restaurant preparing the order.
+     *
+     * @return the restaurant preparing the order
+     */
     public Restaurant getRestaurant() {
         return restaurant;
     }
 
-    /** @return an unmodifiable view of the order lines */
+    /**
+     * Returns an unmodifiable view of the order lines.
+     *
+     * @return an unmodifiable view of the order lines
+     */
     public List<OrderItem> getItems() {
         return Collections.unmodifiableList(items);
     }
 
-    /** @return where the order is delivered */
+    /**
+     * Returns the address the order is delivered to.
+     *
+     * @return where the order is delivered
+     */
     public DeliveryAddress getDeliveryAddress() {
         return deliveryAddress;
     }
 
-    /** @return the current status */
+    /**
+     * Returns the current status.
+     *
+     * @return the current status
+     */
     public OrderStatus getStatus() {
         return status;
     }
@@ -121,7 +145,11 @@ public class Order {
         this.status = status;
     }
 
-    /** @return the assigned driver, or {@code null} if none yet */
+    /**
+     * Returns the assigned driver, or {@code null} if none yet.
+     *
+     * @return the assigned driver, or {@code null} if none yet
+     */
     public Driver getDriver() {
         return driver;
     }
@@ -136,6 +164,8 @@ public class Order {
     }
 
     /**
+     * Adds up the subtotals of all order lines.
+     *
      * @return the sum of all line subtotals. The delivery fee is not included;
      *         it is added by the pricing logic in Sprint 4.
      */
@@ -187,7 +217,11 @@ public class Order {
         status = newStatus;
     }
 
-    /** @return how many items (sum of quantities) are in the order */
+    /**
+     * Returns how many items (sum of quantities) are in the order.
+     *
+     * @return how many items (sum of quantities) are in the order
+     */
     public int getItemCount() {
         int count = 0;
         for (OrderItem item : items) {
@@ -196,57 +230,99 @@ public class Order {
         return count;
     }
 
-    /** @return STANDARD, EXPRESS or SCHEDULED */
+    /**
+     * Returns the order type: STANDARD, EXPRESS or SCHEDULED.
+     *
+     * @return STANDARD, EXPRESS or SCHEDULED
+     */
     public String getOrderType() {
         return orderType;
     }
 
-    /** @param orderType STANDARD, EXPRESS or SCHEDULED */
+    /**
+     * Sets the order type.
+     *
+     * @param orderType STANDARD, EXPRESS or SCHEDULED
+     */
     public void setOrderType(String orderType) {
         this.orderType = orderType;
     }
 
-    /** @return when a scheduled order should be delivered, or {@code null} */
+    /**
+     * Returns when a scheduled order should be delivered, or {@code null}.
+     *
+     * @return when a scheduled order should be delivered, or {@code null}
+     */
     public LocalDateTime getScheduledTime() {
         return scheduledTime;
     }
 
-    /** @param scheduledTime when a scheduled order should be delivered */
+    /**
+     * Sets the scheduled time.
+     *
+     * @param scheduledTime when a scheduled order should be delivered
+     */
     public void setScheduledTime(LocalDateTime scheduledTime) {
         this.scheduledTime = scheduledTime;
     }
 
-    /** @return the pricing type used for the bill */
+    /**
+     * Returns the pricing type used for the bill.
+     *
+     * @return the pricing type used for the bill
+     */
     public String getPricingType() {
         return pricingType;
     }
 
-    /** @param pricingType the pricing type used for the bill */
+    /**
+     * Sets the pricing type.
+     *
+     * @param pricingType the pricing type used for the bill
+     */
     public void setPricingType(String pricingType) {
         this.pricingType = pricingType;
     }
 
-    /** @return the delivery fee */
+    /**
+     * Returns the delivery fee.
+     *
+     * @return the delivery fee
+     */
     public BigDecimal getDeliveryFee() {
         return deliveryFee;
     }
 
-    /** @param deliveryFee the delivery fee */
+    /**
+     * Sets the delivery fee.
+     *
+     * @param deliveryFee the delivery fee
+     */
     public void setDeliveryFee(BigDecimal deliveryFee) {
         this.deliveryFee = deliveryFee;
     }
 
-    /** @return the discount taken off the bill */
+    /**
+     * Returns the discount taken off the bill.
+     *
+     * @return the discount taken off the bill
+     */
     public BigDecimal getDiscount() {
         return discount;
     }
 
-    /** @param discount the discount taken off the bill */
+    /**
+     * Sets the discount.
+     *
+     * @param discount the discount taken off the bill
+     */
     public void setDiscount(BigDecimal discount) {
         this.discount = discount;
     }
 
     /**
+     * Returns the final bill of the order.
+     *
      * @return the final bill (items + delivery fee - discount). If pricing was
      *         never applied this is the items total plus the delivery fee.
      */
@@ -257,17 +333,29 @@ public class Order {
         return total;
     }
 
-    /** @param total the final bill */
+    /**
+     * Sets the total.
+     *
+     * @param total the final bill
+     */
     public void setTotal(BigDecimal total) {
         this.total = total;
     }
 
-    /** @return "UNPAID" or "PAID" */
+    /**
+     * Returns whether the order is paid: "UNPAID" or "PAID".
+     *
+     * @return "UNPAID" or "PAID"
+     */
     public String getPaymentStatus() {
         return paymentStatus;
     }
 
-    /** @param paymentStatus "UNPAID" or "PAID" */
+    /**
+     * Sets the payment status.
+     *
+     * @param paymentStatus "UNPAID" or "PAID"
+     */
     public void setPaymentStatus(String paymentStatus) {
         this.paymentStatus = paymentStatus;
     }

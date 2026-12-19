@@ -35,22 +35,38 @@ public class MenuItem {
         this.available = available;
     }
 
-    /** @return the unique identifier */
+    /**
+     * Returns the unique identifier.
+     *
+     * @return the unique identifier
+     */
     public String getId() {
         return id;
     }
 
-    /** @return the display name */
+    /**
+     * Returns the display name.
+     *
+     * @return the display name
+     */
     public String getName() {
         return name;
     }
 
-    /** @return the unit price */
+    /**
+     * Returns the unit price.
+     *
+     * @return the unit price
+     */
     public BigDecimal getPrice() {
         return price;
     }
 
-    /** @return {@code true} if the item can currently be ordered */
+    /**
+     * Returns {@code true} if the item can currently be ordered.
+     *
+     * @return {@code true} if the item can currently be ordered
+     */
     public boolean isAvailable() {
         return available;
     }
