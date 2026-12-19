@@ -54,6 +54,11 @@ public final class DataSeeder {
         restaurants.save(sushi);
     }
 
+    /**
+     * Adds the four demo drivers (bicycle, motorcycle, car and electric).
+     *
+     * @param drivers where the drivers are saved
+     */
     public static void seedDrivers(DriverRepository drivers) {
         drivers.save(new BicycleDriver("d1", "Omar", new Location(1, 1), 15));
         drivers.save(new MotorcycleDriver("d2", "Sara", new Location(6, 6), 40));
@@ -61,7 +66,11 @@ public final class DataSeeder {
         drivers.save(new ElectricDriver("d4", "Lina", new Location(2, 2), 35, 12));
     }
 
-    /** Login accounts for the demo drivers. The user id is the driver id. */
+    /**
+     * Login accounts for the demo drivers. The user id is the driver id.
+     *
+     * @param users where the accounts are saved
+     */
     public static void seedDriverUsers(UserRepository users) {
         String hash = PasswordHasher.hash("driver123");
         users.save(new User("d1", "omar", hash, Role.DRIVER));

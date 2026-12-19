@@ -14,12 +14,17 @@ public class PricingService {
 
     private final TimeProvider timeProvider;
 
+    /** @param timeProvider gives the current time, used for peak hours */
     public PricingService(TimeProvider timeProvider) {
         this.timeProvider = timeProvider;
     }
 
     /**
-     * Fee = 5 + 1.5 per km.
+     * Delivery fee = 5 + 1.5 per km.
+     *
+     * @param distanceKm distance from the restaurant to the customer
+     * @return the fee rounded to 2 decimals
+     * @throws IllegalArgumentException if the distance is negative
      */
     public BigDecimal calculateDeliveryFee(double distanceKm) {
         if (distanceKm < 0) {
@@ -30,7 +35,11 @@ public class PricingService {
         return fee.setScale(2, RoundingMode.HALF_UP);
     }
 
-    /** Lunch 12-14 and dinner 18-21 are peak hours. */
+    /**
+     * Lunch 12-14 and dinner 18-21 are peak hours.
+     *
+     * @return {@code true} during peak hours
+     */
     public boolean isPeakHour() {
         int hour = timeProvider.now().getHour();
         return (hour >= 12 && hour < 14) || (hour >= 18 && hour < 21);
@@ -40,6 +49,11 @@ public class PricingService {
      * Calculates the bill of the order with the given pricing type and stores
      * the delivery fee, discount and total on the order. NORMAL becomes PEAK
      * automatically during peak hours.
+     *
+     * @param order       the order to price
+     * @param pricingType NORMAL, PEAK, EXPRESS or PROMO; {@code null} means NORMAL
+     * @return the total of the bill
+     * @throws IllegalArgumentException if the pricing type is unknown
      */
     public BigDecimal applyPricing(Order order, String pricingType) {
         if (pricingType == null) {

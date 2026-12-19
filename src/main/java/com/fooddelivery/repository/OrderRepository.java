@@ -33,7 +33,12 @@ public interface OrderRepository {
      */
     List<Order> findByCustomerId(String customerId);
 
+    /** @return all orders, oldest first */
     List<Order> findAll();
 
+    /**
+     * @param driverId the driver id
+     * @return the orders given to this driver, oldest first
+     */
     List<Order> findByDriverId(String driverId);
 }

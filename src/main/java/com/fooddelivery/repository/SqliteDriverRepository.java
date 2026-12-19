@@ -16,10 +16,15 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
+/**
+ * Driver repository stored in the SQLite {@code drivers} table. The vehicle type
+ * column decides which {@link com.fooddelivery.domain.Driver} subclass is created.
+ */
 public class SqliteDriverRepository implements DriverRepository {
 
     private final Database db;
 
+    /** @param db the open database */
     public SqliteDriverRepository(Database db) {
         this.db = db;
     }

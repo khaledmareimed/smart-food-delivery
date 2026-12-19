@@ -24,6 +24,11 @@ public class DriverService {
     private final OrderRepository orderRepository;
     private final NotificationService notificationService;
 
+    /**
+     * @param driverRepository    used to find and save drivers
+     * @param orderRepository     used to find and save orders
+     * @param notificationService tells the customer and the driver about an assignment
+     */
     public DriverService(DriverRepository driverRepository, OrderRepository orderRepository,
                          NotificationService notificationService) {
         this.driverRepository = driverRepository;
@@ -31,21 +36,35 @@ public class DriverService {
         this.notificationService = notificationService;
     }
 
+    /** @return all drivers, available or busy */
     public List<Driver> getAllDrivers() {
         return driverRepository.findAll();
     }
 
+    /**
+     * Finds a driver.
+     *
+     * @param driverId the driver id
+     * @return the driver
+     * @throws ResourceNotFoundException if the driver does not exist
+     */
     public Driver getDriver(String driverId) {
         return driverRepository.findById(driverId)
                 .orElseThrow(() -> new ResourceNotFoundException("Driver not found: " + driverId));
     }
 
-    /** @return every order that was given to this driver, oldest first */
+    /**
+     * @param driverId the driver id
+     * @return every order that was given to this driver, oldest first
+     */
     public List<Order> getOrdersForDriver(String driverId) {
         return orderRepository.findByDriverId(driverId);
     }
 
-    /** @return the order the driver is delivering now, or null */
+    /**
+     * @param driverId the driver id
+     * @return the order the driver is delivering now, or {@code null}
+     */
     public Order getCurrentOrder(String driverId) {
         for (Order o : orderRepository.findByDriverId(driverId)) {
             if (o.getStatus() != OrderStatus.DELIVERED && o.getStatus() != OrderStatus.CANCELLED) {
@@ -58,6 +77,11 @@ public class DriverService {
     /**
      * Driver goes online (available) or offline (busy). A driver with an
      * active delivery cannot go online.
+     *
+     * @param driverId  the driver id
+     * @param available {@code true} to go online, {@code false} to go offline
+     * @return the updated driver
+     * @throws InvalidOrderStateException if the driver still has an active delivery
      */
     public Driver setAvailable(String driverId, boolean available) {
         Driver driver = getDriver(driverId);
@@ -73,6 +97,7 @@ public class DriverService {
         return driver;
     }
 
+    /** @return the drivers that can take a new order now */
     public List<Driver> getAvailableDrivers() {
         List<Driver> result = new ArrayList<>();
         for (Driver d : driverRepository.findAll()) {

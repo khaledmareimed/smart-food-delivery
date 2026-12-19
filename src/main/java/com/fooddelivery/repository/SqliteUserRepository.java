@@ -9,10 +9,12 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.Optional;
 
+/** User repository stored in the SQLite {@code users} table. */
 public class SqliteUserRepository implements UserRepository {
 
     private final Database db;
 
+    /** @param db the open database */
     public SqliteUserRepository(Database db) {
         this.db = db;
     }
