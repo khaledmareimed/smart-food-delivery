@@ -1,0 +1,133 @@
+@startuml
+!pragma layout smetana
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam defaultFontSize 13
+skinparam classFontStyle bold
+skinparam packageStyle rectangle
+hide empty members
+title Domain package (com.fooddelivery.domain)
+top to bottom direction
+enum Role {
+  CUSTOMER
+  MANAGER
+  DRIVER
+}
+class User {
+  -id: String
+  -username: String
+  -passwordHash: String
+  -role: Role
+}
+class Restaurant {
+  -id: String
+  -name: String
+  -open: boolean
+  -location: Location
+  -deliveryRadiusKm: double
+  -minimumOrderValue: BigDecimal
+  +getAvailableMenuItems(): List<MenuItem>
+  +isWithinDeliveryZone(Location): boolean
+  +findMenuItem(id): Optional<MenuItem>
+}
+class MenuItem {
+  -id: String
+  -name: String
+  -price: BigDecimal
+  -available: boolean
+}
+class Order {
+  -id: String
+  -status: OrderStatus
+  -pricingType: String
+  -deliveryFee: BigDecimal
+  -discount: BigDecimal
+  -total: BigDecimal
+  -paymentStatus: String
+  -orderType: String
+  -scheduledTime: LocalDateTime
+  +changeStatus(OrderStatus)
+  +cancel()
+  +getItemsTotal(): BigDecimal
+  +getTotal(): BigDecimal
+  +getItemCount(): int
+}
+class OrderItem {
+  -menuItemId: String
+  -name: String
+  -unitPrice: BigDecimal
+  -quantity: int
+  +getSubtotal(): BigDecimal
+}
+enum OrderStatus {
+  PENDING
+  CONFIRMED
+  PREPARING
+  READY
+  OUT_FOR_DELIVERY
+  DELIVERED
+  CANCELLED
+  +isCancellable(): boolean
+}
+enum OrderType {
+  STANDARD
+  EXPRESS
+  SCHEDULED
+  +{static} fromText(text): OrderType
+}
+class DeliveryAddress {
+  -street: String
+  +isValid(): boolean
+}
+class Location {
+  -x: double
+  -y: double
+  +distanceTo(Location): double
+}
+class Driver {
+  -id: String
+  -name: String
+  -location: Location
+  -speedKmh: double
+  -status: DriverStatus
+  +getType(): String
+  +getMaxDistanceKm(): double
+  +canDeliver(Order): boolean
+}
+enum DriverStatus {
+  AVAILABLE
+  BUSY
+}
+class BicycleDriver
+class MotorcycleDriver
+class CarDriver
+class ElectricDriver {
+  -batteryRangeKm: double
+}
+class Payment {
+  -id: String
+  -orderId: String
+  -method: String
+  -amount: BigDecimal
+  -change: BigDecimal
+  -status: String
+}
+User --> "1" Role
+Order --> "1" User : customer
+Order --> "1" Restaurant
+Order "1" *-- "1..*" OrderItem : lines
+Order --> "1" DeliveryAddress
+Order --> "1" OrderStatus
+Order --> "0..1" Driver : driver
+Order ..> OrderType
+Restaurant "1" *-- "*" MenuItem : menu
+Restaurant --> Location
+DeliveryAddress --> Location
+Driver --> Location
+Driver --> DriverStatus
+BicycleDriver -up-|> Driver
+MotorcycleDriver -up-|> Driver
+CarDriver -up-|> Driver
+ElectricDriver -up-|> Driver
+Payment ..> Order : orderId
+@enduml

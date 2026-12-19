@@ -1,0 +1,44 @@
+@startuml
+!pragma layout smetana
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam defaultFontSize 13
+skinparam classFontStyle bold
+skinparam packageStyle rectangle
+hide empty members
+title Packages and their dependencies
+top to bottom direction
+package "com.fooddelivery" as root {
+  class Main
+}
+package presentation {
+}
+package service {
+}
+package domain {
+}
+package repository {
+}
+package persistence {
+}
+package exception {
+}
+package util {
+}
+package config {
+}
+Main ..> presentation : opens MainFrame
+Main ..> service : creates
+Main ..> repository : creates SQLite repositories
+Main ..> config : seeds data
+presentation ..> service : calls
+presentation ..> domain : shows
+service ..> repository : interfaces only
+service ..> domain
+service ..> exception : throws
+service ..> util : TimeProvider
+repository ..> domain
+repository ..> persistence : SQLite
+config ..> repository
+config ..> util : PasswordHasher
+@enduml

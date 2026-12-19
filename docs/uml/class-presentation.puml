@@ -1,0 +1,64 @@
+@startuml
+!pragma layout smetana
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam defaultFontSize 13
+skinparam classFontStyle bold
+skinparam packageStyle rectangle
+hide empty members
+title Presentation package (com.fooddelivery.presentation, Swing screens)
+top to bottom direction
+package presentation {
+  class MainFrame <<extends JFrame>> {
+    ~authService: AuthService
+    ~restaurantService: RestaurantService
+    ~orderService: OrderService
+    ~driverService: DriverService
+    ~notificationService: NotificationService
+    ~paymentService: PaymentService
+    ~loggedIn(User)
+    ~logout()
+  }
+  class LoginPanel <<extends JPanel>>
+  class CustomerPanel <<extends JPanel>> {
+    ~placeOrder()
+    ~refreshOrders()
+  }
+  class ManagerPanel <<extends JPanel>> {
+    ~refresh()
+    -refreshOrders()
+    -refreshDrivers()
+  }
+  class DriverPanel <<extends JPanel>> {
+    ~refresh()
+    ~stopTimer()
+  }
+  class StatusStepper <<extends JPanel>> {
+    ~setStatus(OrderStatus)
+    -{static} stepIndex(OrderStatus): int
+    -{static} dotColor(i, current): Color
+    -drawSteps(Graphics2D, current)
+  }
+  class Theme <<utility>> {
+    ~{static} install()
+    ~{static} header(title, subtitle, onLogout): JPanel
+    ~{static} cardPanel(title): JPanel
+    ~{static} primaryButton(text): JButton
+    ~{static} mutedLabel(text): JLabel
+  }
+  class CellRenderer <<extends DefaultTableCellRenderer>>
+  class JComponentHolder <<extends JPanel>>
+}
+MainFrame *-- LoginPanel
+MainFrame *-- CustomerPanel
+MainFrame *-- ManagerPanel
+MainFrame *-- DriverPanel
+CustomerPanel *-- StatusStepper
+DriverPanel *-- StatusStepper
+Theme +-- CellRenderer
+LoginPanel +-- JComponentHolder
+CustomerPanel ..> Theme
+ManagerPanel ..> Theme
+DriverPanel ..> Theme
+LoginPanel ..> Theme
+@enduml
