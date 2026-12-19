@@ -164,17 +164,17 @@ public class SqliteOrderRepository implements OrderRepository {
 
     private List<OrderItem> loadItems(String orderId) throws SQLException {
         List<OrderItem> items = new ArrayList<>();
-        PreparedStatement ps = db.getConnection().prepareStatement(
-                "SELECT * FROM order_items WHERE order_id = ? ORDER BY rowid");
-        ps.setString(1, orderId);
-        ResultSet rs = ps.executeQuery();
-        while (rs.next()) {
-            MenuItem m = new MenuItem(rs.getString("menu_item_id"), rs.getString("name"),
-                    new BigDecimal(rs.getString("unit_price")), true);
-            items.add(new OrderItem(m, rs.getInt("quantity")));
+        try (PreparedStatement ps = db.getConnection().prepareStatement(
+                "SELECT * FROM order_items WHERE order_id = ? ORDER BY rowid")) {
+            ps.setString(1, orderId);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    MenuItem m = new MenuItem(rs.getString("menu_item_id"), rs.getString("name"),
+                            new BigDecimal(rs.getString("unit_price")), true);
+                    items.add(new OrderItem(m, rs.getInt("quantity")));
+                }
+            }
         }
-        rs.close();
-        ps.close();
         return items;
     }
 }

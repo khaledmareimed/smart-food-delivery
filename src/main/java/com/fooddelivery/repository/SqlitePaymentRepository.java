@@ -7,6 +7,7 @@ import java.math.BigDecimal;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -64,13 +65,10 @@ public class SqlitePaymentRepository implements PaymentRepository {
 
     @Override
     public int count() {
-        try {
-            ResultSet rs = db.getConnection().createStatement()
-                    .executeQuery("SELECT count(*) FROM payments");
+        try (Statement st = db.getConnection().createStatement();
+             ResultSet rs = st.executeQuery("SELECT count(*) FROM payments")) {
             rs.next();
-            int n = rs.getInt(1);
-            rs.close();
-            return n;
+            return rs.getInt(1);
         } catch (SQLException e) {
             throw new RuntimeException(e);
         }
