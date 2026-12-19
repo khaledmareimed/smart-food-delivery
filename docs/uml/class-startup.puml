@@ -1,0 +1,33 @@
+@startuml
+!pragma layout smetana
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam defaultFontSize 13
+skinparam classFontStyle bold
+skinparam packageStyle rectangle
+hide empty members
+title Start-up and helpers (com.fooddelivery, config and util packages)
+top to bottom direction
+class Main <<com.fooddelivery>> {
+  +{static} main(args)
+}
+class DataSeeder <<config>> {
+  +{static} seed(UserRepository, RestaurantRepository)
+  +{static} seedDrivers(DriverRepository)
+  +{static} seedDriverUsers(UserRepository)
+}
+interface TimeProvider <<util>> {
+  +now(): LocalDateTime
+}
+class SystemTimeProvider <<util>>
+class PasswordHasher <<util>> {
+  +{static} hash(password): String
+}
+SystemTimeProvider .up.|> TimeProvider
+Main ..> Database : opens
+Main ..> DataSeeder
+DataSeeder ..> PasswordHasher
+DataSeeder ..> UserRepository : fills
+class Database <<persistence>>
+interface UserRepository <<repository>>
+@enduml

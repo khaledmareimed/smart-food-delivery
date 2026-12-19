@@ -1,6 +1,6 @@
 @startuml
 !pragma layout smetana
-title Smart Food Delivery - Class Diagram (Phase 2)
+title Smart Food Delivery - Full Class Diagram (Phase 2, every class)
 skinparam classAttributeIconSize 0
 skinparam linetype ortho
 left to right direction
@@ -24,6 +24,30 @@ package presentation {
   }
   class StatusStepper
   class Theme
+  class CellRenderer
+  class JComponentHolder
+}
+
+class Main {
+  +{static} main(args)
+}
+
+package config {
+  class DataSeeder {
+    +{static} seed(users, restaurants)
+    +{static} seedDrivers(drivers)
+    +{static} seedDriverUsers(users)
+  }
+}
+
+package exception {
+  class AuthenticationException
+  class DeliveryPolicyException
+  class InvalidOrderException
+  class InvalidOrderStateException
+  class NoDriverAvailableException
+  class PaymentException
+  class ResourceNotFoundException
 }
 
 package service {
@@ -231,6 +255,19 @@ package util {
   }
 }
 
+Main ..> MainFrame
+Main ..> DataSeeder
+Main ..> Database
+Theme +-- CellRenderer
+LoginPanel +-- JComponentHolder
+DataSeeder ..> PasswordHasher
+AuthService ..> AuthenticationException
+OrderService ..> InvalidOrderException
+OrderService ..> InvalidOrderStateException
+OrderService ..> DeliveryPolicyException
+DriverService ..> NoDriverAvailableException
+PaymentService ..> PaymentException
+RestaurantService ..> ResourceNotFoundException
 MainFrame *-- LoginPanel
 MainFrame *-- CustomerPanel
 MainFrame *-- ManagerPanel
