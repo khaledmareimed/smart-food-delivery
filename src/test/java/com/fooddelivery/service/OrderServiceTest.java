@@ -8,6 +8,7 @@ import com.fooddelivery.domain.DeliveryAddress;
 import com.fooddelivery.domain.Location;
 import com.fooddelivery.domain.MenuItem;
 import com.fooddelivery.domain.Order;
+import com.fooddelivery.domain.OrderItem;
 import com.fooddelivery.domain.OrderStatus;
 import com.fooddelivery.domain.Restaurant;
 import com.fooddelivery.domain.Role;
@@ -204,7 +205,7 @@ class OrderServiceTest {
 
     private Order existingOrder(OrderStatus status) {
         Order order = new Order("ORD-9", alice, restaurant,
-                Collections.singletonList(new com.fooddelivery.domain.OrderItem(
+                Collections.singletonList(new OrderItem(
                         restaurant.getMenu().get(0), 2)), nearAddress);
         order.setStatus(status);
         when(orderRepository.findById("ORD-9")).thenReturn(Optional.of(order));
@@ -239,5 +240,37 @@ class OrderServiceTest {
         when(orderRepository.findByCustomerId("u1")).thenReturn(Collections.singletonList(order));
         assertEquals(1, service.getOrdersFor(alice).size());
         assertSame(order, service.getOrder("ORD-9"));
+    }
+
+    // ---------- manager summary ----------
+
+    private Order orderWith(String id, OrderStatus status, String paymentStatus) {
+        Order order = new Order(id, alice, restaurant,
+                Collections.singletonList(new OrderItem(
+                        restaurant.getMenu().get(0), 2)), nearAddress);
+        order.setStatus(status);
+        order.setPaymentStatus(paymentStatus);
+        order.setTotal(new BigDecimal("60.00"));
+        return order;
+    }
+
+    @Test
+    void summaryCountsOrdersPerStatusAndMoney() {
+        when(orderRepository.findAll()).thenReturn(Arrays.asList(
+                orderWith("ORD-1", OrderStatus.PENDING, "UNPAID"),
+                orderWith("ORD-2", OrderStatus.PREPARING, "UNPAID"),
+                orderWith("ORD-3", OrderStatus.DELIVERED, "PAID"),
+                orderWith("ORD-4", OrderStatus.CANCELLED, "UNPAID")));
+
+        assertEquals("Orders: 4 | Pending: 1 | In progress: 1 | Delivered: 1 | Cancelled: 1"
+                + " | Collected: 60.00 | Not paid yet: 120.00", service.getSummary());
+    }
+
+    @Test
+    void summaryOfNoOrders() {
+        when(orderRepository.findAll()).thenReturn(Collections.emptyList());
+
+        assertEquals("Orders: 0 | Pending: 0 | In progress: 0 | Delivered: 0 | Cancelled: 0"
+                + " | Collected: 0 | Not paid yet: 0", service.getSummary());
     }
 }

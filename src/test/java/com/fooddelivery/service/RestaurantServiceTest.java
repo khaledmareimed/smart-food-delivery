@@ -1,6 +1,7 @@
 package com.fooddelivery.service;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
 import com.fooddelivery.domain.MenuItem;
@@ -81,5 +82,23 @@ class RestaurantServiceTest {
         assertFalse(r.isOpen());
         assertFalse(r.getMenu().get(0).isAvailable());
         verify(repository, times(2)).save(r);
+    }
+
+    @Test
+    void allRestaurantsIncludeClosedOnes() {
+        List<Restaurant> all = Arrays.asList(new Restaurant("r1", "Open", true),
+                new Restaurant("r2", "Closed", false));
+        when(repository.findAll()).thenReturn(all);
+
+        assertEquals(all, service.getAllRestaurants());
+    }
+
+    @Test
+    void markingAnUnknownMenuItemFails() {
+        when(repository.findById("r1")).thenReturn(Optional.of(new Restaurant("r1", "Open", true)));
+
+        assertThrows(ResourceNotFoundException.class,
+                () -> service.setMenuItemAvailable("r1", "nope", false));
+        verify(repository, never()).save(any(Restaurant.class));
     }
 }
