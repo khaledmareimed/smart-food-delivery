@@ -6,6 +6,7 @@ import com.fooddelivery.domain.MenuItem;
 import com.fooddelivery.domain.Order;
 import com.fooddelivery.domain.OrderItem;
 import com.fooddelivery.domain.OrderStatus;
+import com.fooddelivery.domain.OrderType;
 import com.fooddelivery.domain.Restaurant;
 import com.fooddelivery.domain.User;
 import com.fooddelivery.exception.DeliveryPolicyException;
@@ -26,6 +27,9 @@ import java.util.List;
  * Places, looks up and cancels orders (US2.1 to US2.4).
  */
 public class OrderService {
+
+    /** Added to the delivery fee of express orders (US5.1). */
+    private static final BigDecimal EXPRESS_EXTRA_FEE = new BigDecimal("10.00");
 
     private final RestaurantRepository restaurantRepository;
     private final OrderRepository orderRepository;
@@ -92,7 +96,8 @@ public class OrderService {
      */
     public Order placeOrder(User customer, String restaurantId,
                             List<OrderLineRequest> lines, DeliveryAddress address, String pricingType) {
-        return placeOrder(customer, restaurantId, lines, address, pricingType, "STANDARD", null);
+        return placeOrder(customer, restaurantId, lines, address, pricingType,
+                OrderType.STANDARD.name(), null);
     }
 
     /**
@@ -103,30 +108,12 @@ public class OrderService {
     public Order placeOrder(User customer, String restaurantId, List<OrderLineRequest> lines,
                             DeliveryAddress address, String pricingType, String orderType,
                             LocalDateTime scheduledTime) {
-        if (orderType == null) {
-            orderType = "STANDARD";
-        }
-        if (orderType.equals("SCHEDULED")) {
-            if (scheduledTime == null) {
-                throw new InvalidOrderException("Scheduled orders need a delivery time");
-            }
-            LocalDateTime now = timeProvider != null ? timeProvider.now() : LocalDateTime.now();
-            if (!scheduledTime.isAfter(now)) {
-                throw new InvalidOrderException("Scheduled delivery time must be in the future");
-            }
-        } else if (!orderType.equals("STANDARD") && !orderType.equals("EXPRESS")) {
-            throw new InvalidOrderException("Unknown order type: " + orderType);
-        }
+        OrderType type = OrderType.fromText(orderType);
+        checkScheduledTime(type, scheduledTime);
         if (customer == null) {
             throw new InvalidOrderException("A customer is required");
         }
-        Restaurant restaurant = restaurantRepository.findById(restaurantId)
-                .orElseThrow(() -> new ResourceNotFoundException(
-                        "Restaurant not found: " + restaurantId));
-        if (!restaurant.isOpen()) {
-            throw new InvalidOrderException("Restaurant is closed: " + restaurant.getName());
-        }
-
+        Restaurant restaurant = findOpenRestaurant(restaurantId);
         List<OrderItem> items = buildItems(restaurant, lines);
         checkDeliveryPolicies(restaurant, address, items);
 
@@ -135,16 +122,45 @@ public class OrderService {
         if (pricingService != null) {
             pricingService.applyPricing(order, pricingType);
         }
-        order.setOrderType(orderType);
-        if (orderType.equals("EXPRESS")) {
-            order.setDeliveryFee(order.getDeliveryFee().add(new BigDecimal("10.00")));
-            order.setTotal(order.getItemsTotal().add(order.getDeliveryFee())
-                    .subtract(order.getDiscount()));
-        } else if (orderType.equals("SCHEDULED")) {
-            order.setScheduledTime(scheduledTime);
-        }
+        applyOrderType(order, type, scheduledTime);
         orderRepository.save(order);
         return order;
+    }
+
+    /** A scheduled order needs a delivery time in the future; other types need nothing. */
+    private void checkScheduledTime(OrderType type, LocalDateTime scheduledTime) {
+        if (type != OrderType.SCHEDULED) {
+            return;
+        }
+        if (scheduledTime == null) {
+            throw new InvalidOrderException("Scheduled orders need a delivery time");
+        }
+        LocalDateTime now = timeProvider != null ? timeProvider.now() : LocalDateTime.now();
+        if (!scheduledTime.isAfter(now)) {
+            throw new InvalidOrderException("Scheduled delivery time must be in the future");
+        }
+    }
+
+    private Restaurant findOpenRestaurant(String restaurantId) {
+        Restaurant restaurant = restaurantRepository.findById(restaurantId)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Restaurant not found: " + restaurantId));
+        if (!restaurant.isOpen()) {
+            throw new InvalidOrderException("Restaurant is closed: " + restaurant.getName());
+        }
+        return restaurant;
+    }
+
+    /** Stores the type on the order: express adds to the fee, scheduled keeps the time. */
+    private void applyOrderType(Order order, OrderType type, LocalDateTime scheduledTime) {
+        order.setOrderType(type.name());
+        if (type == OrderType.EXPRESS) {
+            order.setDeliveryFee(order.getDeliveryFee().add(EXPRESS_EXTRA_FEE));
+            order.setTotal(order.getItemsTotal().add(order.getDeliveryFee())
+                    .subtract(order.getDiscount()));
+        } else if (type == OrderType.SCHEDULED) {
+            order.setScheduledTime(scheduledTime);
+        }
     }
 
     /**
@@ -163,10 +179,7 @@ public class OrderService {
             driverRepository.save(order.getDriver());
         }
         orderRepository.save(order);
-        if (notificationService != null) {
-            notificationService.send(order.getCustomer().getId(),
-                    "Your order " + order.getId() + " was cancelled");
-        }
+        notifyCustomer(order, "was cancelled");
         return order;
     }
 
@@ -186,18 +199,26 @@ public class OrderService {
             driverRepository.save(order.getDriver());
         }
         orderRepository.save(order);
-        if (notificationService != null) {
-            String msg;
-            if (newStatus == OrderStatus.OUT_FOR_DELIVERY) {
-                msg = "Your order " + order.getId() + " is out for delivery";
-            } else if (newStatus == OrderStatus.DELIVERED) {
-                msg = "Your order " + order.getId() + " has been delivered. Enjoy your meal!";
-            } else {
-                msg = "Your order " + order.getId() + " is now " + newStatus;
-            }
-            notificationService.send(order.getCustomer().getId(), msg);
-        }
+        notifyCustomer(order, statusMessage(newStatus));
         return order;
+    }
+
+    private static String statusMessage(OrderStatus status) {
+        if (status == OrderStatus.OUT_FOR_DELIVERY) {
+            return "is out for delivery";
+        }
+        if (status == OrderStatus.DELIVERED) {
+            return "has been delivered. Enjoy your meal!";
+        }
+        return "is now " + status;
+    }
+
+    /** Sends "Your order ORD-n ..." to the customer when notifications are enabled. */
+    private void notifyCustomer(Order order, String text) {
+        if (notificationService != null) {
+            notificationService.send(order.getCustomer().getId(),
+                    "Your order " + order.getId() + " " + text);
+        }
     }
 
     /**
