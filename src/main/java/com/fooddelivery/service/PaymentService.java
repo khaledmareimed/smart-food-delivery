@@ -16,9 +16,9 @@ import java.util.List;
  */
 public class PaymentService {
 
-    private OrderRepository orderRepository;
-    private PaymentRepository paymentRepository;
-    private PaymentGateway gateway;
+    private final OrderRepository orderRepository;
+    private final PaymentRepository paymentRepository;
+    private final PaymentGateway gateway;
 
     public PaymentService(OrderRepository orderRepository, PaymentRepository paymentRepository,
                           PaymentGateway gateway) {

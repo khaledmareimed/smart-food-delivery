@@ -12,7 +12,7 @@ import java.math.RoundingMode;
  */
 public class PricingService {
 
-    private TimeProvider timeProvider;
+    private final TimeProvider timeProvider;
 
     public PricingService(TimeProvider timeProvider) {
         this.timeProvider = timeProvider;

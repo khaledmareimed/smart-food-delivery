@@ -12,7 +12,7 @@ import java.util.List;
 
 public class SqlitePaymentRepository implements PaymentRepository {
 
-    private Database db;
+    private final Database db;
 
     public SqlitePaymentRepository(Database db) {
         this.db = db;

@@ -13,7 +13,7 @@ import java.util.List;
  */
 public class DatabaseNotificationService implements NotificationService {
 
-    private Database db;
+    private final Database db;
 
     public DatabaseNotificationService(Database db) {
         this.db = db;

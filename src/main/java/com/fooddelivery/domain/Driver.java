@@ -7,10 +7,10 @@ import java.util.Objects;
  */
 public class Driver {
 
-    private String id;
-    private String name;
+    private final String id;
+    private final String name;
     private Location location;
-    private double speedKmh;
+    private final double speedKmh;
     private DriverStatus status;
 
     public Driver(String id, String name, Location location, double speedKmh) {
