@@ -16,6 +16,13 @@
         <junit.version>5.10.2</junit.version>
         <mockito.version>4.11.0</mockito.version>
         <jacoco.version>0.8.15</jacoco.version>
+
+        <!-- SonarCloud (phase 2). Change the two keys if the project lives in another organization. -->
+        <sonar.organization>khaledmareimed</sonar.organization>
+        <sonar.projectKey>khaledmareimed_smart-food-delivery</sonar.projectKey>
+        <sonar.host.url>https://sonarcloud.io</sonar.host.url>
+        <!-- Same rule as the JaCoCo check: Swing screens are tested by hand -->
+        <sonar.coverage.exclusions>**/presentation/**,**/Main.java</sonar.coverage.exclusions>
     </properties>
 
     <dependencies>
