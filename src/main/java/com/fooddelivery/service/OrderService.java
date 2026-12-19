@@ -6,6 +6,7 @@ import com.fooddelivery.domain.MenuItem;
 import com.fooddelivery.domain.Order;
 import com.fooddelivery.domain.OrderItem;
 import com.fooddelivery.domain.OrderStatus;
+import com.fooddelivery.domain.OrderType;
 import com.fooddelivery.domain.Restaurant;
 import com.fooddelivery.domain.User;
 import com.fooddelivery.exception.DeliveryPolicyException;
@@ -27,6 +28,9 @@ import java.util.List;
  */
 public class OrderService {
 
+    /** Added to the delivery fee of express orders (US5.1). */
+    private static final BigDecimal EXPRESS_EXTRA_FEE = new BigDecimal("10.00");
+
     private final RestaurantRepository restaurantRepository;
     private final OrderRepository orderRepository;
     private NotificationService notificationService;
@@ -44,12 +48,24 @@ public class OrderService {
         this.orderRepository = orderRepository;
     }
 
+    /**
+     * @param restaurantRepository used to look up the restaurant and its menu
+     * @param orderRepository      used to store and find orders
+     * @param notificationService  tells the customer about cancellations and status changes
+     */
     public OrderService(RestaurantRepository restaurantRepository,
                         OrderRepository orderRepository, NotificationService notificationService) {
         this(restaurantRepository, orderRepository);
         this.notificationService = notificationService;
     }
 
+    /**
+     * @param restaurantRepository used to look up the restaurant and its menu
+     * @param orderRepository      used to store and find orders
+     * @param notificationService  tells the customer about cancellations and status changes
+     * @param driverRepository     used to free the driver when an order ends
+     * @param pricingService       calculates the bill of new orders
+     */
     public OrderService(RestaurantRepository restaurantRepository, OrderRepository orderRepository,
                         NotificationService notificationService, DriverRepository driverRepository,
                         PricingService pricingService) {
@@ -58,6 +74,16 @@ public class OrderService {
         this.pricingService = pricingService;
     }
 
+    /**
+     * Creates the service with every collaborator; this is the one the application uses.
+     *
+     * @param restaurantRepository used to look up the restaurant and its menu
+     * @param orderRepository      used to store and find orders
+     * @param notificationService  tells the customer about cancellations and status changes
+     * @param driverRepository     used to free the driver when an order ends
+     * @param pricingService       calculates the bill of new orders
+     * @param timeProvider         gives the current time, used to check scheduled orders
+     */
     public OrderService(RestaurantRepository restaurantRepository, OrderRepository orderRepository,
                         NotificationService notificationService, DriverRepository driverRepository,
                         PricingService pricingService, TimeProvider timeProvider) {
@@ -89,44 +115,46 @@ public class OrderService {
     /**
      * Same as the other placeOrder but also calculates the bill with the given
      * pricing type (US4.2, US4.3).
+     *
+     * @param customer     who is ordering, must not be null
+     * @param restaurantId the restaurant to order from
+     * @param lines        the requested items and quantities
+     * @param address      where to deliver
+     * @param pricingType  NORMAL, PEAK, EXPRESS or PROMO
+     * @return the saved order, with status Pending
      */
     public Order placeOrder(User customer, String restaurantId,
                             List<OrderLineRequest> lines, DeliveryAddress address, String pricingType) {
-        return placeOrder(customer, restaurantId, lines, address, pricingType, "STANDARD", null);
+        return placeOrder(customer, restaurantId, lines, address, pricingType,
+                OrderType.STANDARD.name(), null);
     }
 
     /**
      * Places an order of a given type (US5.1, US5.2).
      * EXPRESS adds 10 to the delivery fee, SCHEDULED needs a delivery time in the future,
      * STANDARD follows the normal rules.
+     *
+     * @param customer      who is ordering, must not be null
+     * @param restaurantId  the restaurant to order from
+     * @param lines         the requested items and quantities
+     * @param address       where to deliver
+     * @param pricingType   NORMAL, PEAK, EXPRESS or PROMO
+     * @param orderType     STANDARD, EXPRESS or SCHEDULED; {@code null} means STANDARD
+     * @param scheduledTime delivery time for SCHEDULED orders, otherwise ignored
+     * @return the saved order, with status Pending
+     * @throws ResourceNotFoundException if the restaurant does not exist
+     * @throws InvalidOrderException     if the order type, time or content is invalid
+     * @throws DeliveryPolicyException   if a delivery policy is violated
      */
     public Order placeOrder(User customer, String restaurantId, List<OrderLineRequest> lines,
                             DeliveryAddress address, String pricingType, String orderType,
                             LocalDateTime scheduledTime) {
-        if (orderType == null) {
-            orderType = "STANDARD";
-        }
-        if (orderType.equals("SCHEDULED")) {
-            if (scheduledTime == null) {
-                throw new InvalidOrderException("Scheduled orders need a delivery time");
-            }
-            LocalDateTime now = timeProvider != null ? timeProvider.now() : LocalDateTime.now();
-            if (!scheduledTime.isAfter(now)) {
-                throw new InvalidOrderException("Scheduled delivery time must be in the future");
-            }
-        } else if (!orderType.equals("STANDARD") && !orderType.equals("EXPRESS")) {
-            throw new InvalidOrderException("Unknown order type: " + orderType);
-        }
+        OrderType type = OrderType.fromText(orderType);
+        checkScheduledTime(type, scheduledTime);
         if (customer == null) {
             throw new InvalidOrderException("A customer is required");
         }
-        Restaurant restaurant = restaurantRepository.findById(restaurantId)
-                .orElseThrow(() -> new ResourceNotFoundException(
-                        "Restaurant not found: " + restaurantId));
-        if (!restaurant.isOpen()) {
-            throw new InvalidOrderException("Restaurant is closed: " + restaurant.getName());
-        }
-
+        Restaurant restaurant = findOpenRestaurant(restaurantId);
         List<OrderItem> items = buildItems(restaurant, lines);
         checkDeliveryPolicies(restaurant, address, items);
 
@@ -135,16 +163,45 @@ public class OrderService {
         if (pricingService != null) {
             pricingService.applyPricing(order, pricingType);
         }
-        order.setOrderType(orderType);
-        if (orderType.equals("EXPRESS")) {
-            order.setDeliveryFee(order.getDeliveryFee().add(new BigDecimal("10.00")));
-            order.setTotal(order.getItemsTotal().add(order.getDeliveryFee())
-                    .subtract(order.getDiscount()));
-        } else if (orderType.equals("SCHEDULED")) {
-            order.setScheduledTime(scheduledTime);
-        }
+        applyOrderType(order, type, scheduledTime);
         orderRepository.save(order);
         return order;
+    }
+
+    /** A scheduled order needs a delivery time in the future; other types need nothing. */
+    private void checkScheduledTime(OrderType type, LocalDateTime scheduledTime) {
+        if (type != OrderType.SCHEDULED) {
+            return;
+        }
+        if (scheduledTime == null) {
+            throw new InvalidOrderException("Scheduled orders need a delivery time");
+        }
+        LocalDateTime now = timeProvider != null ? timeProvider.now() : LocalDateTime.now();
+        if (!scheduledTime.isAfter(now)) {
+            throw new InvalidOrderException("Scheduled delivery time must be in the future");
+        }
+    }
+
+    private Restaurant findOpenRestaurant(String restaurantId) {
+        Restaurant restaurant = restaurantRepository.findById(restaurantId)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Restaurant not found: " + restaurantId));
+        if (!restaurant.isOpen()) {
+            throw new InvalidOrderException("Restaurant is closed: " + restaurant.getName());
+        }
+        return restaurant;
+    }
+
+    /** Stores the type on the order: express adds to the fee, scheduled keeps the time. */
+    private void applyOrderType(Order order, OrderType type, LocalDateTime scheduledTime) {
+        order.setOrderType(type.name());
+        if (type == OrderType.EXPRESS) {
+            order.setDeliveryFee(order.getDeliveryFee().add(EXPRESS_EXTRA_FEE));
+            order.setTotal(order.getItemsTotal().add(order.getDeliveryFee())
+                    .subtract(order.getDiscount()));
+        } else if (type == OrderType.SCHEDULED) {
+            order.setScheduledTime(scheduledTime);
+        }
     }
 
     /**
@@ -163,15 +220,19 @@ public class OrderService {
             driverRepository.save(order.getDriver());
         }
         orderRepository.save(order);
-        if (notificationService != null) {
-            notificationService.send(order.getCustomer().getId(),
-                    "Your order " + order.getId() + " was cancelled");
-        }
+        notifyCustomer(order, "was cancelled");
         return order;
     }
 
     /**
      * Changes the status of an order and notifies the customer (US3.3, US3.4).
+     * A delivered order frees its driver at the customer's location.
+     *
+     * @param orderId   the order id
+     * @param newStatus the next status of the order
+     * @return the updated order
+     * @throws ResourceNotFoundException  if the order does not exist
+     * @throws InvalidOrderStateException if the change is not allowed or there is no driver yet
      */
     public Order updateStatus(String orderId, OrderStatus newStatus) {
         Order order = getOrder(orderId);
@@ -186,23 +247,37 @@ public class OrderService {
             driverRepository.save(order.getDriver());
         }
         orderRepository.save(order);
-        if (notificationService != null) {
-            String msg;
-            if (newStatus == OrderStatus.OUT_FOR_DELIVERY) {
-                msg = "Your order " + order.getId() + " is out for delivery";
-            } else if (newStatus == OrderStatus.DELIVERED) {
-                msg = "Your order " + order.getId() + " has been delivered. Enjoy your meal!";
-            } else {
-                msg = "Your order " + order.getId() + " is now " + newStatus;
-            }
-            notificationService.send(order.getCustomer().getId(), msg);
-        }
+        notifyCustomer(order, statusMessage(newStatus));
         return order;
+    }
+
+    private static String statusMessage(OrderStatus status) {
+        if (status == OrderStatus.OUT_FOR_DELIVERY) {
+            return "is out for delivery";
+        }
+        if (status == OrderStatus.DELIVERED) {
+            return "has been delivered. Enjoy your meal!";
+        }
+        return "is now " + status;
+    }
+
+    /** Sends "Your order ORD-n ..." to the customer when notifications are enabled. */
+    private void notifyCustomer(Order order, String text) {
+        if (notificationService != null) {
+            notificationService.send(order.getCustomer().getId(),
+                    "Your order " + order.getId() + " " + text);
+        }
     }
 
     /**
      * Status change made by the driver from the driver screen. Drivers can
      * only pick up (Out for Delivery) and deliver their own orders.
+     *
+     * @param driverId  the driver making the change
+     * @param orderId   the order id
+     * @param newStatus OUT_FOR_DELIVERY or DELIVERED
+     * @return the updated order
+     * @throws InvalidOrderStateException if the order is not the driver's or the status is not allowed
      */
     public Order updateStatusByDriver(String driverId, String orderId, OrderStatus newStatus) {
         Order order = getOrder(orderId);
@@ -215,7 +290,10 @@ public class OrderService {
         return updateStatus(orderId, newStatus);
     }
 
-    /** @return the status after the given one, or null if there is none */
+    /**
+     * @param status the current status
+     * @return the status after the given one, or {@code null} if there is none
+     */
     public OrderStatus nextStatus(OrderStatus status) {
         if (status == OrderStatus.PENDING) {
             return OrderStatus.CONFIRMED;
@@ -231,7 +309,13 @@ public class OrderService {
         return null;
     }
 
-    /** Moves the order one step forward in its lifecycle. */
+    /**
+     * Moves the order one step forward in its lifecycle.
+     *
+     * @param orderId the order id
+     * @return the updated order
+     * @throws InvalidOrderStateException if the order is already delivered or cancelled
+     */
     public Order advanceStatus(String orderId) {
         Order order = getOrder(orderId);
         OrderStatus next = nextStatus(order.getStatus());
@@ -270,6 +354,8 @@ public class OrderService {
 
     /**
      * Small text report for the manager: orders per status and money collected.
+     *
+     * @return one line with the counts and the amounts
      */
     public String getSummary() {
         List<Order> all = orderRepository.findAll();

@@ -13,10 +13,12 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
+/** Restaurant repository stored in the SQLite {@code restaurants} and {@code menu_items} tables. */
 public class SqliteRestaurantRepository implements RestaurantRepository {
 
-    private Database db;
+    private final Database db;
 
+    /** @param db the open database */
     public SqliteRestaurantRepository(Database db) {
         this.db = db;
     }

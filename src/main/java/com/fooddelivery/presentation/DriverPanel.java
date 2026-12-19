@@ -36,22 +36,22 @@ public class DriverPanel extends JPanel {
 
     private static final long serialVersionUID = 1L;
 
-    private MainFrame frame;
-    private String driverId;
+    private final MainFrame frame;
+    private final String driverId;
 
-    private JLabel statusLabel = new JLabel();
-    private JButton onlineButton = Theme.secondary("Go offline");
-    private JLabel currentInfo = new JLabel();
-    private StatusStepper stepper = new StatusStepper();
-    private JButton pickUpButton = Theme.primary("Picked up");
-    private JButton deliveredButton = Theme.primary("Delivered");
-    private JButton cashButton = Theme.secondary("Collect cash");
-    private DefaultTableModel historyModel = CustomerPanel.readOnlyModel("Order", "Restaurant",
+    private final JLabel statusLabel = new JLabel();
+    private final JButton onlineButton = Theme.secondary("Go offline");
+    private final JLabel currentInfo = new JLabel();
+    private final StatusStepper stepper = new StatusStepper();
+    private final JButton pickUpButton = Theme.primaryButton("Picked up");
+    private final JButton deliveredButton = Theme.primaryButton("Delivered");
+    private final JButton cashButton = Theme.secondary("Collect cash");
+    private final DefaultTableModel historyModel = CustomerPanel.readOnlyModel("Order", "Restaurant",
             "Customer", "Deliver to", "Status", "Total", "Payment");
-    private DefaultListModel<String> notificationModel = new DefaultListModel<>();
-    private JLabel deliveredCount = new JLabel("0");
-    private JLabel cashCollected = new JLabel("0");
-    private Timer timer;
+    private final DefaultListModel<String> notificationModel = new DefaultListModel<>();
+    private final JLabel deliveredCount = new JLabel("0");
+    private final JLabel cashCollected = new JLabel("0");
+    private final Timer timer;
     private String currentOrderId;
 
     public DriverPanel(MainFrame frame, User user) {
@@ -89,7 +89,7 @@ public class DriverPanel extends JPanel {
 
         JPanel top = new JPanel(new GridLayout(1, 3, 12, 0));
         top.setOpaque(false);
-        JPanel availability = Theme.card("Availability");
+        JPanel availability = Theme.cardPanel("Availability");
         statusLabel.setFont(new Font("SansSerif", Font.BOLD, 18));
         availability.add(statusLabel, BorderLayout.CENTER);
         availability.add(onlineButton, BorderLayout.EAST);
@@ -98,7 +98,7 @@ public class DriverPanel extends JPanel {
         top.add(Theme.statCard("Cash collected", cashCollected, Theme.PRIMARY));
         page.add(top, BorderLayout.NORTH);
 
-        JPanel card = Theme.card("Your delivery");
+        JPanel card = Theme.cardPanel("Your delivery");
         card.add(Theme.below(stepper, Theme.htmlScroll(currentInfo)), BorderLayout.CENTER);
         Theme.bigger(pickUpButton);
         Theme.bigger(deliveredButton);
@@ -110,7 +110,7 @@ public class DriverPanel extends JPanel {
 
     private JPanel buildHistoryTab() {
         JPanel page = Theme.page();
-        JPanel card = Theme.card("All my deliveries");
+        JPanel card = Theme.cardPanel("All my deliveries");
         JTable table = new JTable(historyModel);
         Theme.styleTable(table);
         card.add(new JScrollPane(table));
@@ -120,7 +120,7 @@ public class DriverPanel extends JPanel {
 
     private JPanel buildNotificationsTab() {
         JPanel page = Theme.page();
-        JPanel card = Theme.card("Notifications");
+        JPanel card = Theme.cardPanel("Notifications");
         JList<String> list = new JList<>(notificationModel);
         list.setFixedCellHeight(36);
         card.add(new JScrollPane(list));

@@ -4,6 +4,7 @@ import com.fooddelivery.domain.OrderStatus;
 
 import javax.swing.JPanel;
 import java.awt.BasicStroke;
+import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.Font;
 import java.awt.FontMetrics;
@@ -48,12 +49,29 @@ class StatusStepper extends JPanel {
             g2.dispose();
             return;
         }
-        int current = 0;
+        drawSteps(g2, stepIndex(status));
+        g2.dispose();
+    }
+
+    /** @return the position of the status in {@link #STEPS}, 0 if it is not there */
+    private static int stepIndex(OrderStatus status) {
         for (int i = 0; i < STEPS.length; i++) {
             if (STEPS[i] == status) {
-                current = i;
+                return i;
             }
         }
+        return 0;
+    }
+
+    private static Color dotColor(int i, int current) {
+        if (i < current) {
+            return Theme.GREEN;
+        }
+        return i == current ? Theme.PRIMARY : Theme.BORDER;
+    }
+
+    /** Draws the line between the steps, then one dot and label per step. */
+    private void drawSteps(Graphics2D g2, int current) {
         int margin = 40;
         int step = (getWidth() - 2 * margin) / (STEPS.length - 1);
         int y = 20;
@@ -66,19 +84,12 @@ class StatusStepper extends JPanel {
         FontMetrics fm = g2.getFontMetrics();
         for (int i = 0; i < STEPS.length; i++) {
             int x = margin + i * step;
-            if (i < current) {
-                g2.setColor(Theme.GREEN);
-            } else if (i == current) {
-                g2.setColor(Theme.PRIMARY);
-            } else {
-                g2.setColor(Theme.BORDER);
-            }
+            g2.setColor(dotColor(i, current));
             g2.fillOval(x - 9, y - 9, 18, 18);
             String label = Theme.nice(STEPS[i]);
             g2.setColor(i == current ? Theme.TEXT : Theme.MUTED);
             g2.setFont(i == current ? Theme.SMALL.deriveFont(Font.BOLD) : Theme.SMALL);
             g2.drawString(label, x - fm.stringWidth(label) / 2, y + 30);
         }
-        g2.dispose();
     }
 }

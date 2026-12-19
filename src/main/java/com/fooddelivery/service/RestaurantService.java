@@ -45,9 +45,7 @@ public class RestaurantService {
      * @throws ResourceNotFoundException if the restaurant does not exist
      */
     public List<MenuItem> getAvailableMenu(String restaurantId) {
-        Restaurant restaurant = restaurantRepository.findById(restaurantId)
-                .orElseThrow(() -> new ResourceNotFoundException(
-                        "Restaurant not found: " + restaurantId));
+        Restaurant restaurant = findRestaurant(restaurantId);
         return restaurant.getAvailableMenuItems();
     }
 
@@ -56,30 +54,38 @@ public class RestaurantService {
         return restaurantRepository.findAll();
     }
 
-    /** Opens or closes a restaurant. */
+    /**
+     * Opens or closes a restaurant.
+     *
+     * @param restaurantId the restaurant id
+     * @param open         {@code true} to open, {@code false} to close
+     * @throws ResourceNotFoundException if the restaurant does not exist
+     */
     public void setRestaurantOpen(String restaurantId, boolean open) {
-        Restaurant restaurant = restaurantRepository.findById(restaurantId)
-                .orElseThrow(() -> new ResourceNotFoundException(
-                        "Restaurant not found: " + restaurantId));
+        Restaurant restaurant = findRestaurant(restaurantId);
         restaurant.setOpen(open);
         restaurantRepository.save(restaurant);
     }
 
-    /** Marks a menu item as available or sold out. */
+    /**
+     * Marks a menu item as available or sold out.
+     *
+     * @param restaurantId the restaurant id
+     * @param menuItemId   the menu item id
+     * @param available    {@code true} if it can be ordered
+     * @throws ResourceNotFoundException if the restaurant or the item does not exist
+     */
     public void setMenuItemAvailable(String restaurantId, String menuItemId, boolean available) {
-        Restaurant restaurant = restaurantRepository.findById(restaurantId)
-                .orElseThrow(() -> new ResourceNotFoundException(
-                        "Restaurant not found: " + restaurantId));
-        MenuItem item = null;
-        for (MenuItem m : restaurant.getMenu()) {
-            if (m.getId().equals(menuItemId)) {
-                item = m;
-            }
-        }
-        if (item == null) {
-            throw new ResourceNotFoundException("Menu item not found: " + menuItemId);
-        }
+        Restaurant restaurant = findRestaurant(restaurantId);
+        MenuItem item = restaurant.findMenuItem(menuItemId)
+                .orElseThrow(() -> new ResourceNotFoundException("Menu item not found: " + menuItemId));
         item.setAvailable(available);
         restaurantRepository.save(restaurant);
+    }
+
+    private Restaurant findRestaurant(String restaurantId) {
+        return restaurantRepository.findById(restaurantId)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Restaurant not found: " + restaurantId));
     }
 }

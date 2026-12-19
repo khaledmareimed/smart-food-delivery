@@ -7,7 +7,17 @@ import java.util.List;
  */
 public interface NotificationService {
 
+    /**
+     * Stores a message for a user.
+     *
+     * @param userId  who receives the message (customer or driver id)
+     * @param message the text shown to the user
+     */
     void send(String userId, String message);
 
+    /**
+     * @param userId the user id
+     * @return the user's messages, oldest first
+     */
     List<String> getNotifications(String userId);
 }

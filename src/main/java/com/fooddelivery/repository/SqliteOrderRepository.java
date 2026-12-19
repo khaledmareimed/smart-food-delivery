@@ -19,13 +19,18 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
+/**
+ * Order repository stored in the SQLite {@code orders} and {@code order_items} tables.
+ * Customer, restaurant and driver are loaded through their own repositories.
+ */
 public class SqliteOrderRepository implements OrderRepository {
 
-    private Database db;
-    private SqliteUserRepository users;
-    private SqliteRestaurantRepository restaurants;
-    private SqliteDriverRepository drivers;
+    private final Database db;
+    private final SqliteUserRepository users;
+    private final SqliteRestaurantRepository restaurants;
+    private final SqliteDriverRepository drivers;
 
+    /** @param db the open database */
     public SqliteOrderRepository(Database db) {
         this.db = db;
         this.users = new SqliteUserRepository(db);
@@ -159,17 +164,17 @@ public class SqliteOrderRepository implements OrderRepository {
 
     private List<OrderItem> loadItems(String orderId) throws SQLException {
         List<OrderItem> items = new ArrayList<>();
-        PreparedStatement ps = db.getConnection().prepareStatement(
-                "SELECT * FROM order_items WHERE order_id = ? ORDER BY rowid");
-        ps.setString(1, orderId);
-        ResultSet rs = ps.executeQuery();
-        while (rs.next()) {
-            MenuItem m = new MenuItem(rs.getString("menu_item_id"), rs.getString("name"),
-                    new BigDecimal(rs.getString("unit_price")), true);
-            items.add(new OrderItem(m, rs.getInt("quantity")));
+        try (PreparedStatement ps = db.getConnection().prepareStatement(
+                "SELECT * FROM order_items WHERE order_id = ? ORDER BY rowid")) {
+            ps.setString(1, orderId);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    MenuItem m = new MenuItem(rs.getString("menu_item_id"), rs.getString("name"),
+                            new BigDecimal(rs.getString("unit_price")), true);
+                    items.add(new OrderItem(m, rs.getInt("quantity")));
+                }
+            }
         }
-        rs.close();
-        ps.close();
         return items;
     }
 }

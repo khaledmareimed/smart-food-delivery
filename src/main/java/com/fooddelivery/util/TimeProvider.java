@@ -7,5 +7,6 @@ import java.time.LocalDateTime;
  */
 public interface TimeProvider {
 
+    /** @return the current date and time */
     LocalDateTime now();
 }

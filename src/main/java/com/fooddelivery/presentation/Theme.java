@@ -50,10 +50,12 @@ final class Theme {
     static final Color PURPLE = new Color(0x7C, 0x3A, 0xED);
     static final Color TEAL = new Color(0x0D, 0x94, 0x88);
 
-    static final Font TITLE = new Font("SansSerif", Font.BOLD, 20);
-    static final Font SUBTITLE = new Font("SansSerif", Font.BOLD, 15);
-    static final Font BODY = new Font("SansSerif", Font.PLAIN, 13);
-    static final Font SMALL = new Font("SansSerif", Font.PLAIN, 12);
+    /** Font family used by every screen. */
+    static final String FONT_FAMILY = "SansSerif";
+    static final Font TITLE = new Font(FONT_FAMILY, Font.BOLD, 20);
+    static final Font SUBTITLE = new Font(FONT_FAMILY, Font.BOLD, 15);
+    static final Font BODY = new Font(FONT_FAMILY, Font.PLAIN, 13);
+    static final Font SMALL = new Font(FONT_FAMILY, Font.PLAIN, 12);
 
     private Theme() {
     }
@@ -124,7 +126,7 @@ final class Theme {
     }
 
     /** White rounded box with a title. Put content in the CENTER. */
-    static JPanel card(String title) {
+    static JPanel cardPanel(String title) {
         JPanel card = new JPanel(new BorderLayout(0, 10));
         card.setBackground(CARD);
         Border line = BorderFactory.createLineBorder(BORDER, 1, true);
@@ -161,8 +163,8 @@ final class Theme {
         label.setBackground(CARD);
         label.setVerticalAlignment(SwingConstants.TOP);
         javax.swing.JScrollPane scroll = new javax.swing.JScrollPane(label,
-                javax.swing.JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED,
-                javax.swing.JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
+                javax.swing.ScrollPaneConstants.VERTICAL_SCROLLBAR_AS_NEEDED,
+                javax.swing.ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
         scroll.setBorder(null);
         scroll.getViewport().setBackground(CARD);
         return scroll;
@@ -177,7 +179,7 @@ final class Theme {
         return p;
     }
 
-    static JLabel muted(String text) {
+    static JLabel mutedLabel(String text) {
         JLabel l = new JLabel(text);
         l.setForeground(MUTED);
         l.setFont(SMALL);
@@ -192,16 +194,16 @@ final class Theme {
                 BorderFactory.createMatteBorder(0, 4, 0, 0, accent),
                 BorderFactory.createCompoundBorder(BorderFactory.createLineBorder(BORDER),
                         BorderFactory.createEmptyBorder(10, 14, 10, 14))));
-        value.setFont(new Font("SansSerif", Font.BOLD, 22));
+        value.setFont(new Font(FONT_FAMILY, Font.BOLD, 22));
         value.setForeground(TEXT);
-        card.add(muted(label.toUpperCase()), BorderLayout.NORTH);
+        card.add(mutedLabel(label.toUpperCase()), BorderLayout.NORTH);
         card.add(value, BorderLayout.CENTER);
         return card;
     }
 
     // ---------- buttons ----------
 
-    static JButton primary(String text) {
+    static JButton primaryButton(String text) {
         JButton b = new JButton(text);
         b.setBackground(PRIMARY);
         b.setForeground(Color.WHITE);
