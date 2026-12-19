@@ -1,0 +1,102 @@
+@startuml
+!pragma layout smetana
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam defaultFontSize 13
+skinparam classFontStyle bold
+skinparam packageStyle rectangle
+hide empty members
+title Service package (com.fooddelivery.service) and the interfaces it uses
+left to right direction
+  class AuthService {
+    +login(username, password): User
+  }
+  class RestaurantService {
+    +getOpenRestaurants(): List<Restaurant>
+    +getAvailableMenu(restaurantId): List<MenuItem>
+    +getAllRestaurants(): List<Restaurant>
+    +setRestaurantOpen(id, open)
+    +setMenuItemAvailable(restaurantId, itemId, available)
+    -findRestaurant(restaurantId): Restaurant
+  }
+  class OrderService {
+    +placeOrder(customer, restaurantId, lines, address): Order
+    +placeOrder(..., pricingType): Order
+    +placeOrder(..., pricingType, orderType, scheduledTime): Order
+    +cancelOrder(orderId): Order
+    +updateStatus(orderId, status): Order
+    +updateStatusByDriver(driverId, orderId, status): Order
+    +nextStatus(OrderStatus): OrderStatus
+    +advanceStatus(orderId): Order
+    +getOrder(orderId): Order
+    +getOrdersFor(User): List<Order>
+    +getAllOrders(): List<Order>
+    +getSummary(): String
+    -checkScheduledTime(OrderType, time)
+    -findOpenRestaurant(restaurantId): Restaurant
+    -applyOrderType(Order, OrderType, time)
+    -notifyCustomer(Order, text)
+    -{static} statusMessage(OrderStatus): String
+  }
+  class OrderLineRequest {
+    -menuItemId: String
+    -quantity: int
+  }
+  class DriverService {
+    +getDriver(driverId): Driver
+    +getOrdersForDriver(driverId): List<Order>
+    +getCurrentOrder(driverId): Order
+    +setAvailable(driverId, available): Driver
+    +getAllDrivers(): List<Driver>
+    +getAvailableDrivers(): List<Driver>
+    +assignDriver(orderId, driverId): Order
+    +assignBestDriver(orderId, mode): Order
+    -findOrderWithoutDriver(orderId): Order
+    -assign(Order, Driver): Order
+    -{static} costFunction(Order, mode): ToDoubleFunction<Driver>
+  }
+  class PricingService {
+    +calculateDeliveryFee(distanceKm): BigDecimal
+    +isPeakHour(): boolean
+    +applyPricing(Order, pricingType): BigDecimal
+  }
+  class PaymentService {
+    +payCash(orderId, amountGiven): Payment
+    +getPayments(orderId): List<Payment>
+  }
+  interface NotificationService {
+    +send(userId, message)
+    +getNotifications(userId): List<String>
+  }
+  class DatabaseNotificationService
+  interface PaymentGateway {
+    +process(orderId, amount): boolean
+  }
+  class CashRegister
+interface UserRepository <<repository>>
+interface RestaurantRepository <<repository>>
+interface OrderRepository <<repository>>
+interface DriverRepository <<repository>>
+interface PaymentRepository <<repository>>
+interface TimeProvider <<util>>
+AuthService --> UserRepository
+RestaurantService --> RestaurantRepository
+OrderService --> RestaurantRepository
+OrderService --> OrderRepository
+OrderService --> DriverRepository
+OrderService --> NotificationService
+OrderService --> PricingService
+OrderService --> TimeProvider
+OrderService ..> OrderLineRequest
+DriverService --> DriverRepository
+DriverService --> OrderRepository
+DriverService --> NotificationService
+PricingService --> TimeProvider
+PaymentService --> OrderRepository
+PaymentService --> PaymentRepository
+PaymentService --> PaymentGateway
+DatabaseNotificationService ..|> NotificationService
+CashRegister ..|> PaymentGateway
+RestaurantService -[hidden]- AuthService
+DriverService -[hidden]- PaymentService
+@enduml

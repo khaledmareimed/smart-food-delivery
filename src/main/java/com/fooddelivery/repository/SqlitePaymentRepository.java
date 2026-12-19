@@ -16,7 +16,11 @@ public class SqlitePaymentRepository implements PaymentRepository {
 
     private final Database db;
 
-    /** @param db the open database */
+    /**
+     * Creates the repository on an open database.
+     *
+     * @param db the open database
+     */
     public SqlitePaymentRepository(Database db) {
         this.db = db;
     }

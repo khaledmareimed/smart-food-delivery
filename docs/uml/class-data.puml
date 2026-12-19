@@ -1,0 +1,59 @@
+@startuml
+!pragma layout smetana
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam defaultFontSize 13
+skinparam classFontStyle bold
+skinparam packageStyle rectangle
+hide empty members
+title Data access (repository and persistence packages)
+top to bottom direction
+interface UserRepository <<repository>> {
+  +save(User)
+  +findByUsername(username): Optional<User>
+  +findById(id): Optional<User>
+}
+interface RestaurantRepository <<repository>> {
+  +save(Restaurant)
+  +findById(id): Optional<Restaurant>
+  +findAll(): List<Restaurant>
+}
+interface OrderRepository <<repository>> {
+  +save(Order)
+  +findById(id): Optional<Order>
+  +findByCustomerId(customerId): List<Order>
+  +findByDriverId(driverId): List<Order>
+  +findAll(): List<Order>
+}
+interface DriverRepository <<repository>> {
+  +save(Driver)
+  +findById(id): Optional<Driver>
+  +findAll(): List<Driver>
+}
+interface PaymentRepository <<repository>> {
+  +save(Payment)
+  +findByOrderId(orderId): List<Payment>
+  +count(): int
+}
+class SqliteUserRepository <<repository>>
+class SqliteRestaurantRepository <<repository>>
+class SqliteOrderRepository <<repository>>
+class SqliteDriverRepository <<repository>>
+class SqlitePaymentRepository <<repository>>
+class Database <<persistence>> {
+  +getConnection(): Connection
+  +{static} inMemory(): Database
+  +close()
+  -createTables()
+}
+SqliteUserRepository .up.|> UserRepository
+SqliteRestaurantRepository .up.|> RestaurantRepository
+SqliteOrderRepository .up.|> OrderRepository
+SqliteDriverRepository .up.|> DriverRepository
+SqlitePaymentRepository .up.|> PaymentRepository
+SqliteUserRepository --> Database
+SqliteRestaurantRepository --> Database
+SqliteOrderRepository --> Database
+SqliteDriverRepository --> Database
+SqlitePaymentRepository --> Database
+@enduml

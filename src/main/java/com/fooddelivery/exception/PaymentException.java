@@ -8,7 +8,11 @@ public class PaymentException extends RuntimeException {
 
     private static final long serialVersionUID = 1L;
 
-    /** @param message explains why the payment failed */
+    /**
+     * Creates the exception with a message for the user.
+     *
+     * @param message explains why the payment failed
+     */
     public PaymentException(String message) {
         super(message);
     }

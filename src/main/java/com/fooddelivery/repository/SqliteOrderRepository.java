@@ -30,7 +30,11 @@ public class SqliteOrderRepository implements OrderRepository {
     private final SqliteRestaurantRepository restaurants;
     private final SqliteDriverRepository drivers;
 
-    /** @param db the open database */
+    /**
+     * Creates the repository on an open database.
+     *
+     * @param db the open database
+     */
     public SqliteOrderRepository(Database db) {
         this.db = db;
         this.users = new SqliteUserRepository(db);

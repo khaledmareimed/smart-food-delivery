@@ -1,0 +1,26 @@
+@startuml
+!pragma layout smetana
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam defaultFontSize 13
+skinparam classFontStyle bold
+skinparam packageStyle rectangle
+hide empty members
+title Exception package (com.fooddelivery.exception)
+left to right direction
+class RuntimeException <<java.lang>>
+class AuthenticationException <<exception>>
+class DeliveryPolicyException <<exception>>
+class InvalidOrderException <<exception>>
+class InvalidOrderStateException <<exception>>
+class NoDriverAvailableException <<exception>>
+class PaymentException <<exception>>
+class ResourceNotFoundException <<exception>>
+RuntimeException <|-- AuthenticationException
+RuntimeException <|-- DeliveryPolicyException
+RuntimeException <|-- InvalidOrderException
+RuntimeException <|-- InvalidOrderStateException
+RuntimeException <|-- NoDriverAvailableException
+RuntimeException <|-- PaymentException
+RuntimeException <|-- ResourceNotFoundException
+@enduml

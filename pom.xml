@@ -118,6 +118,7 @@
                     <windowtitle>Smart Food Delivery API</windowtitle>
                     <show>protected</show>
                     <author>true</author>
+                    <bottom>Smart Food Delivery Management System, Software Engineering (10636313), An-Najah National University, 2026</bottom>
                 </configuration>
             </plugin>
             <plugin>

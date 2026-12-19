@@ -70,17 +70,29 @@ public class Restaurant {
         this.minimumOrderValue = minimumOrderValue;
     }
 
-    /** @return the unique identifier */
+    /**
+     * Returns the unique identifier.
+     *
+     * @return the unique identifier
+     */
     public String getId() {
         return id;
     }
 
-    /** @return the display name */
+    /**
+     * Returns the display name.
+     *
+     * @return the display name
+     */
     public String getName() {
         return name;
     }
 
-    /** @return {@code true} if the restaurant is currently open */
+    /**
+     * Returns {@code true} if the restaurant is currently open.
+     *
+     * @return {@code true} if the restaurant is currently open
+     */
     public boolean isOpen() {
         return open;
     }
@@ -94,17 +106,29 @@ public class Restaurant {
         this.open = open;
     }
 
-    /** @return where the restaurant is */
+    /**
+     * Returns the restaurant's location.
+     *
+     * @return where the restaurant is
+     */
     public Location getLocation() {
         return location;
     }
 
-    /** @return the maximum delivery distance in km */
+    /**
+     * Returns the maximum delivery distance in km.
+     *
+     * @return the maximum delivery distance in km
+     */
     public double getDeliveryRadiusKm() {
         return deliveryRadiusKm;
     }
 
-    /** @return the minimum value of the items in an order */
+    /**
+     * Returns the minimum value of the items in an order.
+     *
+     * @return the minimum value of the items in an order
+     */
     public BigDecimal getMinimumOrderValue() {
         return minimumOrderValue;
     }
@@ -132,12 +156,20 @@ public class Restaurant {
         menu.add(item);
     }
 
-    /** @return an unmodifiable view of the full menu, including unavailable items */
+    /**
+     * Returns an unmodifiable view of the full menu, including unavailable items.
+     *
+     * @return an unmodifiable view of the full menu, including unavailable items
+     */
     public List<MenuItem> getMenu() {
         return Collections.unmodifiableList(menu);
     }
 
-    /** @return a new list containing only the available menu items */
+    /**
+     * Returns a new list containing only the available menu items.
+     *
+     * @return a new list containing only the available menu items
+     */
     public List<MenuItem> getAvailableMenuItems() {
         List<MenuItem> result = new ArrayList<>();
         for (MenuItem item : menu) {

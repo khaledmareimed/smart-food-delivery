@@ -10,6 +10,8 @@ public final class OrderLineRequest {
     private final int quantity;
 
     /**
+     * Creates one line of an order request.
+     *
      * @param menuItemId the id of the menu item to order
      * @param quantity   how many units are requested
      */
@@ -18,12 +20,20 @@ public final class OrderLineRequest {
         this.quantity = quantity;
     }
 
-    /** @return the menu item id */
+    /**
+     * Returns the menu item id.
+     *
+     * @return the menu item id
+     */
     public String getMenuItemId() {
         return menuItemId;
     }
 
-    /** @return the requested quantity */
+    /**
+     * Returns the requested quantity.
+     *
+     * @return the requested quantity
+     */
     public int getQuantity() {
         return quantity;
     }

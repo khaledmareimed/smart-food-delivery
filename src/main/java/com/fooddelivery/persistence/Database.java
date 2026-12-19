@@ -39,7 +39,11 @@ public class Database {
         return new Database("jdbc:sqlite::memory:");
     }
 
-    /** @return the open JDBC connection shared by the repositories */
+    /**
+     * Returns the open JDBC connection shared by the repositories.
+     *
+     * @return the open JDBC connection shared by the repositories
+     */
     public Connection getConnection() {
         return connection;
     }

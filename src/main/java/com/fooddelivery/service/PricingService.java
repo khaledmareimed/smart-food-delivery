@@ -14,7 +14,11 @@ public class PricingService {
 
     private final TimeProvider timeProvider;
 
-    /** @param timeProvider gives the current time, used for peak hours */
+    /**
+     * Creates the service with the objects it depends on.
+     *
+     * @param timeProvider gives the current time, used for peak hours
+     */
     public PricingService(TimeProvider timeProvider) {
         this.timeProvider = timeProvider;
     }
